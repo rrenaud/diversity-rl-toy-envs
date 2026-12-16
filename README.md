@@ -1,6 +1,16 @@
-# Diversity rewards for RLVR on a toy graph path-finding task
+# rl-diversity-toy-envs
 
-A CPU-sized testbed for the RLVR pass@1-vs-pass@k tradeoff and for methods that fight mode collapse.
+Small verifiable environments for studying the RLVR pass@1-vs-pass@k tradeoff and methods that fight
+mode collapse. Each environment has a solution set that can be counted exactly, so diversity is
+measured, not estimated.
+
+| Environment | Status | Files |
+|---|---|---|
+| Graph path-finding | 14 RL methods compared on one base, one seed | `passk_graph.py` and everything below |
+| More planned (3-SAT, subset sum, ...) | not started | |
+
+## Environment 1: graph path-finding
+
 A 0.65M-parameter transformer memorizes a random 200-node DAG. Given a start and a target node, it
 writes a path. A verifier checks that every hop is an edge and that the path ends at the target.
 Because the graph is known, we can count exactly how many *distinct* correct paths the model finds.
