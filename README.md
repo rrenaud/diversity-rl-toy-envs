@@ -5,6 +5,8 @@ A 0.65M-parameter transformer memorizes a random 200-node DAG. Given a start and
 writes a path. A verifier checks that every hop is an edge and that the path ends at the target.
 Because the graph is known, we can count exactly how many *distinct* correct paths the model finds.
 
+Write-up: [Diversity rewards for RLVR: graph path-finding toy results](https://claude.ai/artifact/9qCmCEWV54np6JSLvw7V5T) (private until shared).
+
 Everything here runs on 2 CPU cores: about 7 minutes to pretrain the base model once, then about
 2.5 minutes of RL plus about 7 minutes of evaluation per method.
 
