@@ -1,0 +1,14 @@
+graph: N=200 edges=582 pairs A/B/C=626/939/300 params=0.65M
+loaded base base1.pt
+q 0 reward 0.613 td_loss 41.391
+q 50 reward 0.500 td_loss 21.991
+q 100 reward 0.617 td_loss 16.037
+q 150 reward 0.785 td_loss 8.275
+q 200 reward 0.785 td_loss 8.629
+q 250 reward 0.688 td_loss 9.503
+q 300 reward 0.746 td_loss 8.388
+q 350 reward 0.746 td_loss 8.846
+q 399 reward 0.820 td_loss 7.496
+[rl] C_heldout: p@1=0.756 p@2=0.849 p@4=0.893 p@8=0.916 p@16=0.931 p@32=0.943 p@64=0.953 p@128=0.963 | mean distinct correct paths=2.34
+[rl] B_rltrain: p@1=0.803 p@2=0.893 p@4=0.929 p@8=0.945 p@16=0.956 p@32=0.963 p@64=0.966 p@128=0.967 | mean distinct correct paths=2.05
+saved run1_softq.json

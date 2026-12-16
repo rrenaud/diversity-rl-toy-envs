@@ -1,0 +1,22 @@
+graph: N=200 edges=582 pairs A/B/C=626/939/300 params=0.65M
+loaded base base1.pt
+rl 0 reward 0.594 distinct_correct/group 1.41 all_correct_groups 0.28
+rl 25 reward 0.811 distinct_correct/group 1.62 all_correct_groups 0.39
+rl 50 reward 0.788 distinct_correct/group 2.06 all_correct_groups 0.52
+rl 75 reward 0.832 distinct_correct/group 1.78 all_correct_groups 0.56
+rl 100 reward 0.845 distinct_correct/group 1.28 all_correct_groups 0.56
+rl 125 reward 0.838 distinct_correct/group 1.59 all_correct_groups 0.67
+rl 150 reward 0.919 distinct_correct/group 2.22 all_correct_groups 0.66
+rl 175 reward 0.902 distinct_correct/group 1.75 all_correct_groups 0.68
+rl 200 reward 0.869 distinct_correct/group 2.12 all_correct_groups 0.72
+rl 225 reward 0.880 distinct_correct/group 1.38 all_correct_groups 0.76
+rl 250 reward 0.918 distinct_correct/group 2.00 all_correct_groups 0.73
+rl 275 reward 0.897 distinct_correct/group 1.66 all_correct_groups 0.75
+rl 300 reward 0.940 distinct_correct/group 2.22 all_correct_groups 0.76
+rl 325 reward 0.936 distinct_correct/group 2.00 all_correct_groups 0.76
+rl 350 reward 0.936 distinct_correct/group 1.84 all_correct_groups 0.78
+rl 375 reward 0.930 distinct_correct/group 2.03 all_correct_groups 0.78
+rl 399 reward 0.942 distinct_correct/group 1.53 all_correct_groups 0.79
+[rl] C_heldout: p@1=0.867 p@2=0.921 p@4=0.941 p@8=0.953 p@16=0.962 p@32=0.970 p@64=0.977 p@128=0.983 | mean distinct correct paths=2.40
+[rl] B_rltrain: p@1=0.958 p@2=0.992 p@4=0.996 p@8=0.997 p@16=0.997 p@32=0.997 p@64=0.997 p@128=0.997 | mean distinct correct paths=2.10
+saved run1_unlikely.json

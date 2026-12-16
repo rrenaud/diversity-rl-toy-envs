@@ -1,0 +1,22 @@
+graph: N=200 edges=582 pairs A/B/C=626/939/300 params=0.65M
+loaded base base1.pt
+rl 0 reward 0.645 distinct_correct/group 1.41 all_correct_groups 0.28
+rl 25 reward 0.861 distinct_correct/group 1.59 all_correct_groups 0.38
+rl 50 reward 0.811 distinct_correct/group 1.81 all_correct_groups 0.48
+rl 75 reward 0.871 distinct_correct/group 1.69 all_correct_groups 0.58
+rl 100 reward 0.865 distinct_correct/group 1.25 all_correct_groups 0.61
+rl 125 reward 0.927 distinct_correct/group 1.59 all_correct_groups 0.65
+rl 150 reward 0.994 distinct_correct/group 2.09 all_correct_groups 0.67
+rl 175 reward 0.961 distinct_correct/group 1.62 all_correct_groups 0.68
+rl 200 reward 0.955 distinct_correct/group 2.22 all_correct_groups 0.73
+rl 225 reward 0.924 distinct_correct/group 1.38 all_correct_groups 0.75
+rl 250 reward 0.997 distinct_correct/group 1.88 all_correct_groups 0.74
+rl 275 reward 0.971 distinct_correct/group 1.62 all_correct_groups 0.78
+rl 300 reward 1.006 distinct_correct/group 2.09 all_correct_groups 0.76
+rl 325 reward 1.011 distinct_correct/group 1.94 all_correct_groups 0.77
+rl 350 reward 0.990 distinct_correct/group 2.00 all_correct_groups 0.79
+rl 375 reward 1.017 distinct_correct/group 2.00 all_correct_groups 0.75
+rl 399 reward 0.987 distinct_correct/group 1.53 all_correct_groups 0.76
+[rl] C_heldout: p@1=0.867 p@2=0.923 p@4=0.943 p@8=0.953 p@16=0.960 p@32=0.965 p@64=0.970 p@128=0.973 | mean distinct correct paths=2.37
+[rl] B_rltrain: p@1=0.961 p@2=0.992 p@4=0.996 p@8=0.997 p@16=0.997 p@32=0.997 p@64=0.997 p@128=0.997 | mean distinct correct paths=2.12
+saved run1_eigpol.json
