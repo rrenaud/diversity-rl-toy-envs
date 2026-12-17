@@ -1,8 +1,3 @@
 __pycache__/
-*.py[cod]
-.venv/
-.ipynb_checkpoints/
-runs/
-outputs/
-wandb/
-*.egg-info/
+*.pyc
+/tmp/
