@@ -1,4 +1,4 @@
-# rl-diversity-toy-envs
+# diversity-rl-toy-envs
 
 Small verifiable environments for studying the RLVR pass@1-vs-pass@k tradeoff and methods that fight
 mode collapse. Each environment has a solution set that can be counted exactly, so diversity is
