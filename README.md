@@ -7,7 +7,7 @@ measured, not estimated.
 | Environment | Status | Files |
 |---|---|---|
 | Graph path-finding | 14 RL methods compared on one base, one seed | `passk_graph.py` and everything below |
-| More planned (3-SAT, subset sum, ...) | not started | |
+| Subset sum, 5x5 Latin square, 3-SAT, 10-queens | SFT bases trained, to be ported | see [PLAN.md](PLAN.md) |
 
 ## Environment 1: graph path-finding
 
