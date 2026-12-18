@@ -1,0 +1,21 @@
+env: P=7 K=3 programs=204105 functions=1788 problems sft/rl/heldout=2147/1074/400 params=0.60M
+loaded base checkpoints/progsyn_base_s8k.pt
+rl 0 reward 0.090 distinct/group syn 0.72 sem 0.41 all_correct 0.00 (0s)
+rl 25 reward 0.129 distinct/group syn 0.84 sem 0.50 all_correct 0.00 (8s)
+rl 50 reward 0.188 distinct/group syn 0.88 sem 0.53 all_correct 0.00 (14s)
+rl 75 reward 0.133 distinct/group syn 0.72 sem 0.38 all_correct 0.00 (21s)
+rl 100 reward 0.367 distinct/group syn 1.53 sem 0.72 all_correct 0.06 (28s)
+rl 125 reward 0.289 distinct/group syn 1.31 sem 0.62 all_correct 0.03 (35s)
+rl 150 reward 0.285 distinct/group syn 1.31 sem 0.47 all_correct 0.09 (42s)
+rl 175 reward 0.285 distinct/group syn 1.25 sem 0.56 all_correct 0.06 (49s)
+rl 200 reward 0.461 distinct/group syn 1.59 sem 0.88 all_correct 0.22 (55s)
+rl 225 reward 0.277 distinct/group syn 1.09 sem 0.44 all_correct 0.09 (62s)
+rl 250 reward 0.367 distinct/group syn 1.06 sem 0.47 all_correct 0.16 (69s)
+rl 275 reward 0.422 distinct/group syn 1.44 sem 0.66 all_correct 0.22 (75s)
+rl 300 reward 0.430 distinct/group syn 1.28 sem 0.56 all_correct 0.25 (82s)
+rl 325 reward 0.445 distinct/group syn 1.69 sem 0.66 all_correct 0.28 (90s)
+rl 350 reward 0.355 distinct/group syn 1.09 sem 0.62 all_correct 0.19 (97s)
+rl 375 reward 0.438 distinct/group syn 1.62 sem 0.81 all_correct 0.16 (104s)
+rl 399 reward 0.441 distinct/group syn 1.66 sem 0.72 all_correct 0.22 (110s)
+[rl] pass@1 0.178 pass@512 0.585 | gen pass@1 0.028 gen pass@512 0.138 | cov syn 0.039 sem 0.149 | KL syn 12.60 sem 7.35 | spellings/func 4.62 len 6.97
+saved results/progsyn_nov_syn.json

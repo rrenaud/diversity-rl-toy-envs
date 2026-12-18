@@ -7,6 +7,7 @@ measured, not estimated.
 | Environment | Status | Files |
 |---|---|---|
 | Graph path-finding | 14 RL methods compared on one base, one seed | `passk_graph.py` and everything below |
+| Tiny program synthesis (mod-7 DSL) | Base + GRPO, novelty (syntactic / semantic), KL; one RL seed | `envs/progsyn/`, `run_progsyn.py` |
 | Subset sum, 5x5 Latin square, 3-SAT, 10-queens | SFT bases trained, to be ported | see [PLAN.md](PLAN.md) |
 
 ## Environment 1: graph path-finding
@@ -122,6 +123,60 @@ samples, plus exact solution-set coverage and KL to the uniform distribution ove
 Then move beyond graphs: random 3-SAT with 8–10 variables, or subset sum, both with exactly countable
 solution sets.
 
+## Environment 2: tiny program synthesis
+
+Many different-looking programs compute the same function, so diversity can be measured at two levels:
+**syntactic** (distinct program strings) and **semantic** (distinct functions). A string-level novelty bonus
+can be paid for writing `+ x x` instead of `* 2 x`, which adds no behavior; this env shows whether it is.
+
+- **DSL:** expressions over one variable `x` in prefix notation, arithmetic mod P = 7. Leaves `x, 0, 1, 2, 3`;
+  ops `+ − * max`; at most 3 operators (7 tokens). That is 204,105 programs computing 1,788 distinct
+  functions on Z_7, all enumerated up front with their output vectors (`envs/progsyn/env.py`).
+- **Problem:** a spec of K = 3 input/output pairs from a hidden target function, drawn uniformly over
+  functions. Prompt `x1 y1 x2 y2 x3 y3 |`; the model writes a program and `<eos>`. Reward 1 if it is
+  well-formed, at most 7 tokens, and matches the spec. Specs with more than 3,000 satisfying programs are
+  dropped. A typical held-out spec has 88 satisfying programs over 6 functions (10th–90th percentile:
+  16–767 programs, 2–12 functions).
+- **Three notions of success**, all exact:
+  - pass@k on the spec (the training reward);
+  - **gen pass@k:** the program computes the hidden target on all 7 inputs. With 3 of 7 inputs shown the
+    target is ambiguous, so only covering more of the consistent *functions* raises this;
+  - coverage and KL(uniform ‖ model on valid solutions), each over programs (`syn`) and over functions
+    (`sem`). `spell/func` = distinct correct programs per distinct correct function among the samples.
+- **Novelty distances:** `--nov_level syn` = normalized token edit distance; `--nov_level sem` = Hamming
+  distance of outputs on the inputs outside the spec (both span [0, 1]).
+- **Base:** same 0.6M GPT as the graph env, SFT 8,000 steps on uniformly random satisfying programs
+  (`--sft_dist function` samples a function first instead). Held-out pass@1 7.6%, pass@512 90%.
+  About 10 minutes on 2 CPU cores; each RL run (400 steps) plus its 512-sample eval takes about 6 minutes.
+
+### First results (one RL seed, 400 held-out specs × 512 samples)
+
+| run | pass@1 | pass@64 | gen pass@1 | gen pass@64 | gen pass@512 | syn cov | sem cov | spell/func | syn KL | sem KL |
+|---|---|---|---|---|---|---|---|---|---|---|
+| base | 7.6 | 71.5 | 1.0 | 19.3 | 41.5 | 0.154 | 0.446 | 5.64 | 2.91 | 2.05 |
+| GRPO | 14.9 | 41.7 | 1.9 | 8.0 | 12.2 | 0.023 | 0.125 | 2.69 | 15.50 | 8.42 |
+| Δ novelty, syntactic | +2.9 ±1.3 | +4.3 ±2.0 | +0.9 ±0.6 | +1.7 ±1.3 | +1.5 ±1.7 | +0.016 ±0.003 | +0.025 ±0.009 | +2.29 ±0.39 | −2.90 ±0.24 | −1.07 ±0.20 |
+| Δ novelty, semantic | +2.3 ±1.4 | +4.3 ±2.0 | +0.2 ±0.5 | +0.9 ±1.1 | +2.0 ±1.6 | +0.007 ±0.003 | +0.023 ±0.009 | +0.33 ±0.24 | −0.95 ±0.22 | −0.57 ±0.20 |
+| Δ novelty, semantic (full-domain distance) | +0.0 ±1.2 | +3.3 ±1.9 | −0.3 ±0.4 | +0.4 ±1.2 | +1.0 ±1.7 | +0.004 ±0.002 | +0.028 ±0.008 | +0.30 ±0.21 | −1.17 ±0.22 | −0.76 ±0.18 |
+| Δ KL to base 0.05 | −0.5 ±1.1 | +19.7 ±2.1 | +0.1 ±0.4 | +6.9 ±1.4 | +16.8 ±2.2 | +0.057 ±0.005 | +0.180 ±0.011 | +3.27 ±0.43 | −9.65 ±0.29 | −4.69 ±0.21 |
+
+Pass columns in percent; ± is one SE over problems (eval noise only). Commands: `scripts/run_progsyn.sh`;
+table: `python3 compare_progsyn.py GRPO=results/progsyn_grpo.json NAME=results/x.json ...`.
+
+1. **GRPO collapses hard here.** pass@1 doubles, but pass@512 falls 90% → 54%, gen pass@512 42% → 12%,
+   and semantic coverage 0.45 → 0.13.
+2. **Syntactic novelty mostly buys spellings.** It nearly doubles distinct programs per function
+   (+2.3 vs +0.3 for semantic novelty), yet adds the same semantic coverage as semantic novelty
+   (+0.025 vs +0.023). On a string-level diversity metric it would look like the clear winner.
+3. **Neither novelty bonus does much for behavior at weight 0.5**; KL to the base (β = 0.05) does far more:
+   gen pass@512 +17 points, semantic coverage +0.18, at no pass@1 cost, the same pattern as on the
+   weakest bases of the other tasks.
+
+Caveats: one RL seed and untuned bonus weights; the base is weak (pass@1 7.6%). The first semantic run used
+Hamming distance over all 7 inputs, which caps the bonus at 4/7 for correct programs; it is kept as
+`results/progsyn_nov_sem_fulldomain.json` and matches the corrected run. `tools/check_progsyn.py` checks
+the enumerator against an independent evaluator and the exact KL's teacher-forced mass against sampling.
+
 ## Layout
 
 ```
@@ -134,6 +189,10 @@ checkpoints/        base1.pt: strong-base SFT model + its cached eval
 results/            per-run JSON: args, per-problem correct counts and distinct-path counts
 logs/               training logs (reward, distinct paths/group, all-correct fraction)
 tools/              diagnostics: grad-distance and eigen separation, logit scale, timing
+envs/progsyn/env.py program-synthesis DSL: enumerator, specs, verify, canonical ids, solution sets, distances
+run_progsyn.py      program synthesis: SFT, GRPO + novelty / eigen / unlikeliness / KL, exact syn + sem eval
+compare_progsyn.py  paired comparison table for program-synthesis runs
+tools/check_progsyn.py  enumerator and exact-metric sanity checks
 ```
 
 Requires `torch`, `numpy`, `matplotlib`. Run from the repo root.
