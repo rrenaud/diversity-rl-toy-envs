@@ -1,0 +1,39 @@
+{
+ "task": "sat",
+ "task_kw": {
+  "n": 8,
+  "m": 20
+ },
+ "model_cfg": {
+  "vocab": 21,
+  "max_len": 69,
+  "d": 128,
+  "L": 4,
+  "h": 4,
+  "ff": 512
+ },
+ "train_args": {
+  "task": "sat",
+  "d": 128,
+  "L": 4,
+  "no_holdout": false,
+  "lr": 0.001,
+  "bs": 64,
+  "note": "killed at plateau; log rebuilt from stdout"
+ },
+ "eval_note": "final eval: 1024 held-out prompts x 16 samples at T=1",
+ "selected": [
+  {
+   "target": 0.15,
+   "step": 800,
+   "pass1": 0.1494140625,
+   "pass1_se": 0.0038143623033457487,
+   "pass_at_16": 0.8466796875,
+   "distinct_correct_of16": 2.17578125,
+   "distinct_given_solved": 2.569780853517878,
+   "coverage": 0.11924104436486219,
+   "median_solutions": 17.0,
+   "file": "sat_pass15.pt"
+  }
+ ]
+}

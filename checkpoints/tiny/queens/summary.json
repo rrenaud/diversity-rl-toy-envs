@@ -1,0 +1,74 @@
+{
+ "task": "queens",
+ "task_kw": {
+  "n": 10,
+  "r": 2
+ },
+ "model_cfg": {
+  "vocab": 24,
+  "max_len": 21,
+  "d": 128,
+  "L": 4,
+  "h": 4,
+  "ff": 512
+ },
+ "train_args": {
+  "task": "queens",
+  "out": "runs/queens",
+  "n_train": 200000,
+  "n_eval": 256,
+  "bs": 64,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 100,
+  "eval_every": 25,
+  "max_steps": 20000,
+  "max_minutes": 30.0,
+  "stop_at": 0.72,
+  "d": 128,
+  "L": 4,
+  "seed": 0,
+  "threads": 1,
+  "resume": true,
+  "no_holdout": false
+ },
+ "eval_note": "final eval: 1024 held-out prompts x 16 samples at T=1",
+ "selected": [
+  {
+   "target": 0.15,
+   "step": 1575,
+   "pass1": 0.14544677734375,
+   "pass1_se": 0.00516690760830213,
+   "pass_at_16": 0.74609375,
+   "distinct_correct_of16": 1.599609375,
+   "distinct_given_solved": 2.143979057591623,
+   "coverage": 0.1622636781304891,
+   "median_solutions": 10.0,
+   "file": "queens_pass15.pt"
+  },
+  {
+   "target": 0.25,
+   "step": 3750,
+   "pass1": 0.23101806640625,
+   "pass1_se": 0.006340340746577582,
+   "pass_at_16": 0.8759765625,
+   "distinct_correct_of16": 2.41796875,
+   "distinct_given_solved": 2.7603121516164992,
+   "coverage": 0.2557651596984903,
+   "median_solutions": 10.0,
+   "file": "queens_pass23.pt"
+  },
+  {
+   "target": 0.4,
+   "step": 14600,
+   "pass1": 0.4093017578125,
+   "pass1_se": 0.00788886723975981,
+   "pass_at_16": 0.9619140625,
+   "distinct_correct_of16": 3.4091796875,
+   "distinct_given_solved": 3.5441624365482234,
+   "coverage": 0.3635158378730615,
+   "median_solutions": 10.0,
+   "file": "queens_pass41.pt"
+  }
+ ]
+}

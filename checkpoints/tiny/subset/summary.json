@@ -1,0 +1,50 @@
+{
+ "task": "subset",
+ "task_kw": {
+  "n": 10,
+  "R": 20
+ },
+ "model_cfg": {
+  "vocab": 214,
+  "max_len": 24,
+  "d": 128,
+  "L": 4,
+  "h": 4,
+  "ff": 512
+ },
+ "train_args": {
+  "task": "subset",
+  "out": "runs/subset",
+  "n_train": 200000,
+  "n_eval": 256,
+  "bs": 64,
+  "lr": 0.001,
+  "wd": 0.1,
+  "warmup": 100,
+  "eval_every": 25,
+  "max_steps": 20000,
+  "max_minutes": 40.0,
+  "stop_at": 0.72,
+  "d": 128,
+  "L": 4,
+  "seed": 0,
+  "threads": 1,
+  "resume": true,
+  "no_holdout": false
+ },
+ "eval_note": "final eval: 1024 held-out prompts x 16 samples at T=1",
+ "selected": [
+  {
+   "target": 0.15,
+   "step": 6650,
+   "pass1": 0.13909912109375,
+   "pass1_se": 0.0031452256931265242,
+   "pass_at_16": 0.865234375,
+   "distinct_correct_of16": 1.970703125,
+   "distinct_given_solved": 2.2776523702031604,
+   "coverage": 0.14939371137334562,
+   "median_solutions": 16.0,
+   "file": "subset_pass14.pt"
+  }
+ ]
+}

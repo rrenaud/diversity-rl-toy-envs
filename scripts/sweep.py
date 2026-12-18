@@ -30,7 +30,7 @@ GRAPH_STRONG = ("--env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.25 -
 # Phase 3: the shipped weak bases (held-out pass@1 0.14-0.17, all checked against the package's numbers)
 TINY_BASES = {"sat": "sat/sat_pass15.pt", "subset": "subset/subset_pass14.pt",
               "latin": "latin/latin_pass17.pt", "queens": "queens/queens_pass15.pt"}
-TINY_COMMON = "--rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt tiny-passk-tasks/checkpoints/{}"
+TINY_COMMON = "--rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/{}"
 PHASE3_METHODS = {**PHASE1_METHODS, "softq": "--algo q --soft_q --q_reward 12.0"}
 
 PHASE5_METHODS = {
@@ -53,13 +53,13 @@ SWEEPS = {
     # Phase 4: same methods (+ gradient-distance weight) across base quality. Out dirs: results/phase4/<env>_<base>
     **{f"phase4_{t}_{b}": dict(common=f"--env {t} --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt {path}",
                               methods={**PHASE1_METHODS, "gdw": "--grad_div 1.0"}, seeds=[0, 1, 2], out=f"results/phase4/{t}_{b}")
-       for t, b, path in [("latin", "p25", "tiny-passk-tasks/runs/latin/selected/pass25.pt"),
-                          ("latin", "p40", "tiny-passk-tasks/runs/latin/selected/pass40.pt"),
-                          ("latin", "p50", "tiny-passk-tasks/runs/latin/selected/pass50.pt"),
-                          ("latin", "p60", "tiny-passk-tasks/runs/latin/selected/pass60.pt"),
-                          ("subset", "p25", "tiny-passk-tasks/runs/subset/selected/pass25.pt"),
-                          ("queens", "p23", "tiny-passk-tasks/checkpoints/queens/queens_pass23.pt"),
-                          ("queens", "p41", "tiny-passk-tasks/checkpoints/queens/queens_pass41.pt")]},
+       for t, b, path in [("latin", "p25", "checkpoints/tiny/latin_gpu/pass25.pt"),
+                          ("latin", "p40", "checkpoints/tiny/latin_gpu/pass40.pt"),
+                          ("latin", "p50", "checkpoints/tiny/latin_gpu/pass50.pt"),
+                          ("latin", "p60", "checkpoints/tiny/latin_gpu/pass60.pt"),
+                          ("subset", "p25", "checkpoints/tiny/subset_gpu/pass25.pt"),
+                          ("queens", "p23", "checkpoints/tiny/queens/queens_pass23.pt"),
+                          ("queens", "p41", "checkpoints/tiny/queens/queens_pass41.pt")]},
     "phase4_graph_strong": dict(common=GRAPH_STRONG.replace("--n_eval 128 --max_eval_problems 300", "--n_eval 512 --max_eval_problems 400"),
                                 methods={**PHASE1_METHODS, "gdw": "--grad_div 1.0"}, seeds=[0, 1, 2], out="results/phase4/graph_strong"),
     # gradient-distance weight at the weak bases, to complete Phase 3
