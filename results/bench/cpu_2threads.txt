@@ -1,0 +1,6 @@
+device cpu 2 threads
+B=   256: sample     35.1 ms (136.93 us/seq) | verify    0.0 ms | to-lists    0.0 ms
+         train fwd+bwd 139.1 ms  -> RL step ~174 ms + bonuses
+B=  4096: sample    883.4 ms (215.67 us/seq) | verify    0.2 ms | to-lists    8.1 ms
+B= 65536: sample  20928.7 ms (319.35 us/seq) | verify    5.3 ms | to-lists   32.4 ms
+eval 300 problems x 512 samples: 48.3 s

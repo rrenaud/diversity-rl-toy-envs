@@ -1,0 +1,23 @@
+env graph_paths {'n_nodes': 200, 'edge_p': 0.03, 'sft_frac': 0.25, 'min_dist': 3} splits {'sft': 626, 'rl': 939, 'heldout': 940} params 0.65M device cpu
+loaded base checkpoints/base1.pt
+rl 0 reward 0.724 task_reward 0.672 distinct_correct/group 1.25 all_correct_groups 0.41
+rl 25 reward 0.856 task_reward 0.828 distinct_correct/group 1.19 all_correct_groups 0.41
+rl 50 reward 0.936 task_reward 0.848 distinct_correct/group 1.88 all_correct_groups 0.51
+rl 75 reward 0.962 task_reward 0.879 distinct_correct/group 1.84 all_correct_groups 0.57
+rl 100 reward 0.891 task_reward 0.840 distinct_correct/group 1.28 all_correct_groups 0.62
+rl 125 reward 0.990 task_reward 0.926 distinct_correct/group 1.59 all_correct_groups 0.60
+rl 150 reward 1.009 task_reward 0.945 distinct_correct/group 1.53 all_correct_groups 0.65
+rl 175 reward 0.982 task_reward 0.871 distinct_correct/group 1.81 all_correct_groups 0.70
+rl 200 reward 0.914 task_reward 0.844 distinct_correct/group 1.50 all_correct_groups 0.72
+rl 225 reward 1.062 task_reward 0.953 distinct_correct/group 1.91 all_correct_groups 0.72
+rl 250 reward 0.987 task_reward 0.918 distinct_correct/group 1.56 all_correct_groups 0.71
+rl 275 reward 1.058 task_reward 0.938 distinct_correct/group 2.00 all_correct_groups 0.75
+rl 300 reward 1.007 task_reward 0.945 distinct_correct/group 1.38 all_correct_groups 0.73
+rl 325 reward 1.028 task_reward 0.957 distinct_correct/group 1.62 all_correct_groups 0.76
+rl 350 reward 1.021 task_reward 0.961 distinct_correct/group 1.47 all_correct_groups 0.74
+rl 375 reward 1.061 task_reward 0.941 distinct_correct/group 2.00 all_correct_groups 0.74
+rl 399 reward 1.041 task_reward 0.914 distinct_correct/group 2.28 all_correct_groups 0.73
+[rl] heldout: p@1=0.863 p@2=0.926 p@4=0.946 p@8=0.953 p@16=0.957 p@32=0.962 p@64=0.968 p@128=0.977 | distinct=2.42 coverage=0.937 KL(U||P)=0.387 eff_sols=1.99 exact_p@1=0.863
+[rl] rl: p@1=0.940 p@2=0.979 p@4=0.988 p@8=0.992 p@16=0.994 p@32=0.996 p@64=0.997 p@128=0.997 | distinct=2.11 coverage=0.966 KL(U||P)=0.295 eff_sols=1.84 exact_p@1=0.939
+timing base_eval=0.4s rl=133.5s eval=62.6s total=196.4s rl_sample=55.2s rl_update=78.0s
+saved results/parity_graph_strong/novelty_s2.json

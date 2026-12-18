@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diversity RL partial results</title>
+<meta name="claude:search" content="A research progress report, including a cross-task sweep over 3-SAT, subset sum, Latin squares, 10-queens and graph paths, on diversity methods for reinforcement learning with verifiable rewards, run on tiny transformers in toy environments with exactly countable solution sets. It shows pass@k and solution-coverage results for several diversity bonuses against GRPO across RL seeds, checks of a code restructure, GPU timings, and the status of porting four new puzzle environments. Charts and ruled tables on a black, white and mint layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#555,#a8a8a8);--rule:light-dark(#e3e3e3,#2a2a2a);--mint:#b8f5d0;--field:light-dark(#b8f5d0,#0f2a1d);--fink:light-dark(#0b0b0b,#b8f5d0);--c1:light-dark(#1554d1,#7aa7ff);--c2:light-dark(#0a8a64,#5fdcae);--c3:light-dark(#c2410c,#ff9b6a);--c4:light-dark(#7c3aed,#c4a5ff);--c5:light-dark(#9a6700,#f2c94c);--g:light-dark(#111,#eee);--b:light-dark(#9a9a9a,#777)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0 0 12px}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-top:8px}
+h3{font-size:19px;font-weight:500}
+p{max-width:70ch;margin:0 0 12px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;border-bottom:1px solid var(--rule)}
+.hero .field{background:var(--field);color:var(--fink);padding:clamp(24px,4vw,52px) max(4vw,16px)}
+.hero .chart{padding:clamp(16px,3vw,36px) max(3vw,16px)}
+.big{font:700 clamp(54px,8vw,92px)/1 "Space Grotesk",sans-serif;margin:18px 0 4px}
+.sub{font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:22px}
+.figs b{display:block;font:700 28px/1.1 "Space Grotesk",sans-serif}
+.figs span{font-size:14px}
+.status{font-size:14px;color:var(--mut);margin-bottom:14px}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);font-size:15px}
+nav a{flex:none;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--mint)}
+nav a:focus-visible,a:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;font-size:14px;color:var(--mut);border-bottom:2px solid var(--ink)}
+td.win{background:var(--field);color:var(--fink);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:32px;align-items:start}
+.plot{width:100%;height:400px}
+.hero .plot{height:400px}
+.note{font-size:14px;color:var(--mut)}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 6em;align-items:center;gap:10px;font-size:15px}
+.bar i{display:block;height:22px;background:var(--ink)}
+.bar i.m{background:var(--mint)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+ul{margin:0 0 12px;padding-left:20px;max-width:75ch}
+li{margin-bottom:6px}
+code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:7em minmax(0,1fr) 5em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="hero">
+  <div class="field">
+    <div class="status">diversity-rl-toy-envs · partial results · __STAMP__</div>
+    <h1>GRPO collapses diversity on every task; bonuses undo much of it on 3-SAT and little on Latin squares</h1>
+    <p class="sub">Five environments, weak SFT bases (pass@1 0.14–0.19), 6 methods × 3 RL seeds, 512 samples per held-out problem.</p>
+    <div class="big" id="bigfig"></div>
+    <div class="sub">pass@512 on 3-SAT, unlikeliness bonus vs GRPO (0.69 → 0.98)</div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="chart">
+    <h3>Coverage of the solution set, held out</h3>
+    <div id="hero" class="plot"></div>
+    <p class="note">Share of all valid solutions that appear among 512 samples, averaged over problems. Bars: mean over 3 RL seeds; whiskers ±1 SE over seeds. Hollow bar: the SFT base.</p>
+  </div>
+</section>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#phase3">Cross-task sweep</a><a href="#phase1">Graph, weak base</a><a href="#mass">Coverage vs concentration</a><a href="#parity">Restructure check</a><a href="#gpu">GPU</a><a href="#phase2">New environments</a><a href="#next">Status and next</a>
+</nav>
+
+<section class="band" id="phase3"><div class="wrap">
+  <h2>How much each bonus recovers depends on the task</h2>
+  <p>Change vs GRPO, paired by RL seed, ± SE over seeds; shaded cells are at least 3 SE from zero. Bonus weights are the ones tuned on graph paths, unchanged. On 3-SAT every bonus wins on pass@512 and coverage, and none costs pass@1. On 10-queens the eigen-base bonus wins on pass@512 and coverage, and novelty on coverage. On Latin squares no bonus wins, and novelty costs 3.4 points of pass@1. On subset sum one GRPO seed collapsed (pass@1 0.04, coverage 0.20, against about 0.15 and 0.53 for the others), which makes its SEs large; no bonus run collapsed.</p>
+  <div id="t4"></div>
+  <p class="note">pass@k in percentage points. Graph paths is the Phase 1 sweep below. Soft Q-learning at its graph setting (terminal reward 12) drives pass@1 to 0 on all four new tasks, which have only a final-answer reward; it is left out until tuned.</p>
+</div></section>
+
+<section class="band" id="phase1" style="border-top:1px solid var(--rule)"><div class="wrap">
+  <h2>Graph paths, weak base: every bonus beats GRPO on diversity; pass@k gains are smaller but consistent</h2>
+  <div class="grid2" style="margin-bottom:24px"><div>
+    <p>Here GRPO itself does not collapse: pass@512 rises over the base. The bonuses add about 4–5 points of pass@8 at no pass@1 cost.</p>
+    <p class="note">Lines: change in pass@k vs GRPO, mean over 3 RL seeds. Band on novelty: ±2 SE over seeds. Every method is above zero at every k.</p>
+  </div><div id="p1k" class="plot"></div></div>
+  <p>All five methods add a bonus only on correct rollouts. Wins at 3 SE over seeds are shaded. With about six methods, 2 SE would give about 0.3 false wins by chance; with 3 seeds the SE itself has only 2 degrees of freedom.</p>
+  <div class="scroll"><table id="t1" class="stack"></table></div>
+  <p class="note">Distinct, matched accuracy: distinct correct paths on problems where base, GRPO and the method each solve at least 128/512 (per seed). Coverage: share of all valid paths that appear in the 512 samples. KL(U‖P): KL from uniform over valid paths to the model's distribution renormalized on them; exact, from teacher forcing every path; lower is more uniform.</p>
+</div></section>
+
+<section class="band" id="mass" style="border-top:1px solid var(--rule)"><div class="wrap grid2">
+  <div>
+    <h2>GRPO widens coverage but piles mass onto fewer paths</h2>
+    <p>GRPO moves coverage from 0.57 to about 0.71, yet KL from uniform almost doubles (0.90 → 1.68): it finds more of the solution set while sampling it less evenly. The bonuses reach higher coverage (0.79–0.81) while keeping KL close to the base model's.</p>
+    <p class="note">Each point is one RL seed. Base model shown as a hollow ring.</p>
+  </div>
+  <div id="scatter" class="plot"></div>
+</div></section>
+
+<section class="band" id="parity" style="border-top:1px solid var(--rule)"><div class="wrap">
+  <div style="margin-bottom:28px">
+    <h2>The restructured code reproduces the saved results</h2>
+    <p>The single-file script became <code>core/</code> (model with KV cache, RL loop, bonuses, exact eval) plus <code>envs/</code>. Strong base, 3 RL seeds through the new code, against the saved single-seed legacy runs:</p>
+    <div class="scroll"><table id="t2"></table></div>
+    <p class="note">Legacy ± is over problems (eval noise only); new ± is over seeds. A 0.02 pass@1 gap on the first novelty seed was seed noise.</p>
+  </div>
+  <div>
+    <h3>Diversity during GRPO training, weak base</h3>
+    <div id="curve" class="plot"></div>
+    <p class="note">Distinct correct paths per group of 8, mean over seeds, logged every 25 steps.</p>
+  </div>
+</div></section>
+
+<section class="band" id="gpu" style="border-top:1px solid var(--rule)"><div class="wrap grid2">
+  <div>
+    <h2>On the 4090 a run takes 13 seconds instead of 7 minutes</h2>
+    <p>The models are under 1M parameters, so the GPU wins come from batching: evaluation samples 150k sequences at once, and the RL step is launch-bound. The 72 Phase 3 runs took 19 minutes on the 4090, four at a time. Remaining cost is per-group Python, not worth optimizing yet.</p>
+  </div>
+  <div class="bars" id="bars"></div>
+</div></section>
+
+<section class="band" id="phase2" style="border-top:1px solid var(--rule)"><div class="wrap">
+  <h2>Four new environments are ported; their bases match the package</h2>
+  <p>3-SAT, subset sum, 5x5 Latin square and 10-queens from <code>tiny-passk-tasks</code> now run through the same RL and eval code. Each shipped checkpoint, evaluated through the new code on the package's 1024 final-eval prompts × 16 samples:</p>
+  <div class="scroll"><table id="t3" class="stack"></table></div>
+  <p class="note">Exact pass@1 is the model's total probability on valid solutions, computed by teacher forcing the full solution set. 10-queens has only about 3,500 distinct prompts, 1,432 of them outside the test set, so it is a memorization diagnostic.</p>
+  <div class="grid2" style="margin-top:28px">
+    <div>
+      <h3>Resumed SFT on the GPU: Latin square was data-limited</h3>
+      <p>The package trained on a fixed 200k examples; the 25-minute GPU resume draws from 2M. Latin square went from about 0.23 to about 0.65 pass@1, and now has bases at pass@1 0.15, 0.25, 0.40, 0.50 and 0.60. Subset sum levels off near 0.23 (bases at 0.15 and 0.25). The Phase 3 sweep uses the original weak bases.</p>
+      <p class="note">pass@1 on 256 prompts per eval, so each point is noisy (about ±3 points).</p>
+    </div>
+    <div id="sft" class="plot"></div>
+  </div>
+</div></section>
+
+<section class="band" id="next" style="border-top:1px solid var(--rule)"><div class="wrap grid2">
+  <div>
+    <h2>Status</h2>
+    <ul>
+      <li><b>Phase 0, restructure:</b> done, reproduces the saved results.</li>
+      <li><b>Phase 1, measurement + weak-base sweep:</b> done (above).</li>
+      <li><b>Phase 2, new environments:</b> done: ported, checked against all 7 shipped bases, stronger Latin bases trained.</li>
+      <li><b>Phase 3, cross-environment sweep:</b> done for 6 methods × 3 seeds × 4 tasks (above); soft Q needs tuning.</li>
+      <li><b>Next:</b> larger bonus weights on the new tasks, a KL-to-base reference, and the stronger Latin bases.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Caveats</h2>
+    <ul>
+      <li>Graph paths: pass@512 gains are about 2 SE, suggestive, not established.</li>
+      <li>One weak base per task; 3 seeds give rough SEs (2 degrees of freedom).</li>
+      <li>Bonus weights were tuned on graph paths only; on Latin squares and subset sum they may simply be too small.</li>
+      <li>Distinct paths is close to what the novelty bonus optimizes; coverage and KL don't share that bias.</li>
+      <li>Graph solution sets are small (median 1–2 paths per pair, max 26).</li>
+    </ul>
+  </div>
+</div></section>
+
+<script id="data" type="application/json">__DATA__</script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const P1 = D.phase1_graph_weak, PS = D.parity_graph_strong;
+const NAMES = {grpo:'GRPO', eigbase:'LOO-Eigen, base states', eiggrad:'LOO-Eigen, gradients', novelty:'Novelty (edge Jaccard)', unlikely:'Unlikeliness', fake:'Fake reward'};
+const ORDER = ['eigbase','eiggrad','novelty','unlikely','fake'];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const resolve = v => { const e = document.createElement('i'); e.style.color = v; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+const col = () => ({ink: resolve('var(--ink)'), mut: resolve('var(--mut)'), rule: resolve('var(--rule)'), bg: resolve('var(--bg)'), g: resolve('var(--g)'), b: resolve('var(--b)'),
+  m: {eigbase: resolve('var(--c1)'), eiggrad: resolve('var(--c2)'), novelty: resolve('var(--c3)'), unlikely: resolve('var(--c4)'), fake: resolve('var(--c5)')}});
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const se = a => a.length < 2 ? NaN : Math.sqrt(a.reduce((s, x) => s + (x - mean(a)) ** 2, 0) / (a.length - 1) / a.length);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ki = k => P1.ks.indexOf(k);
+
+// per-seed paired deltas vs GRPO
+const metric = {
+  'pass@1': r => r.passk[ki(1)], 'pass@8': r => r.passk[ki(8)], 'pass@512': r => r.passk[ki(512)],
+  'Distinct, matched acc.': r => r.distinct_acc, 'Coverage': r => r.coverage, 'KL(U‖P)': r => r.kl };
+const delta = (m, f) => {
+  const g = P1.methods.grpo, x = P1.methods[m];
+  const d = x.map((r, i) => m === 'grpo' ? 0 : (f === metric['Distinct, matched acc.'] ? r.distinct_acc - r.distinct_acc_grpo : f(r) - f(g[i])));
+  return {v: mean(x.map(f)), d: mean(d), s: se(d)};
+};
+
+const g = P1.methods.grpo;
+
+// Phase 3: all tasks, uniform shape {ks, base, methods}
+const ENVS = [['sat', '3-SAT'], ['queens', '10-queens'], ['subset', 'Subset sum'], ['latin', 'Latin square'], ['graph', 'Graph paths']];
+const E = Object.assign({graph: P1}, D.phase3);
+const pk = (e, r, k) => r.passk[E[e].ks.indexOf(k)];
+const M3 = {'pass@1': (e, r) => pk(e, r, 1), 'pass@512': (e, r) => pk(e, r, 512), 'Coverage': (e, r) => r.coverage};
+const d3 = (e, m, f) => { const gg = E[e].methods.grpo, x = E[e].methods[m]; const d = x.map((r, i) => f(e, r) - f(e, gg[i])); return {v: mean(x.map(r => f(e, r))), d: mean(d), s: se(d)}; };
+const pts = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
+const u512 = d3('sat', 'unlikely', M3['pass@512']);
+document.getElementById('bigfig').textContent = pts(100 * u512.d) + ' pts';
+const worst1 = Math.min(...ENVS.flatMap(([e]) => ORDER.map(m => d3(e, m, M3['pass@1']).d)));
+const figs = [
+  ['3-SAT coverage: base → GRPO', E.sat.base.coverage.toFixed(2) + ' → ' + mean(E.sat.methods.grpo.map(r => r.coverage)).toFixed(2)],
+  ['3-SAT coverage, best bonus', Math.max(...ORDER.map(m => d3('sat', m, M3['Coverage']).v)).toFixed(2)],
+  ['worst pass@1 change from a bonus, any task', pts(100 * worst1) + ' pts']];
+document.getElementById('figs').innerHTML = figs.map(([l, v]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+
+{
+  let h = '';
+  for (const [name, f] of Object.entries(M3)) {
+    const pp = name.startsWith('pass');
+    const fmt = v => pp ? (100 * v).toFixed(1) : v.toFixed(2);
+    h += `<h3 style="margin-top:22px">${esc(name)}</h3><div class="scroll"><table class="stack"><thead><tr><th>Method</th>` + ENVS.map(([, l]) => `<th>${esc(l)}</th>`).join('') + '</tr></thead><tbody>';
+    h += '<tr><td>Base (SFT)</td>' + ENVS.map(([e]) => `<td>${fmt(f(e, E[e].base))}</td>`).join('') + '</tr>';
+    h += '<tr><td>GRPO</td>' + ENVS.map(([e]) => `<td>${fmt(mean(E[e].methods.grpo.map(r => f(e, r))))}</td>`).join('') + '</tr>';
+    for (const m of ORDER) h += `<tr><td>${esc(NAMES[m])}</td>` + ENVS.map(([e]) => { const r = d3(e, m, f); const win = Math.abs(r.d) >= 3 * r.s;
+      return `<td class="${win ? 'win' : ''}">${pp ? pts(100 * r.d) : (r.d >= 0 ? '+' : '−') + Math.abs(r.d).toFixed(2)} ± ${pp ? (100 * r.s).toFixed(1) : r.s.toFixed(2)}</td>`; }).join('') + '</tr>';
+    h += '</tbody></table></div>';
+  }
+  document.getElementById('t4').innerHTML = h;
+}
+
+// table 1
+{
+  const cols = Object.keys(metric);
+  const base = P1.base;
+  const bv = {'pass@1': base.passk[ki(1)], 'pass@8': base.passk[ki(8)], 'pass@512': base.passk[ki(512)], 'Distinct, matched acc.': null, 'Coverage': base.coverage, 'KL(U‖P)': base.kl};
+  const fmt = (c, v) => c.startsWith('pass') ? (100 * v).toFixed(1) : v.toFixed(c === 'Coverage' ? 3 : 2);
+  const sd = (c, v) => c.startsWith('pass') ? (100 * v).toFixed(1) : v.toFixed(c === 'Coverage' ? 3 : 2);
+  let h = '<thead><tr><th>Method</th>' + cols.map(c => `<th>${esc(c)}${c.startsWith('pass') ? ' (%)' : ''}</th>`).join('') + '</tr></thead><tbody>';
+  h += '<tr><td>Base (SFT)</td>' + cols.map(c => `<td>${bv[c] == null ? '' : fmt(c, bv[c])}</td>`).join('') + '</tr>';
+  h += '<tr><td>GRPO</td>' + cols.map(c => `<td>${fmt(c, mean(g.map(metric[c])))}</td>`).join('') + '</tr>';
+  for (const m of ORDER) {
+    h += `<tr><td>${esc(NAMES[m])}</td>` + cols.map(c => {
+      const r = delta(m, metric[c]); const win = Math.abs(r.d) >= 3 * r.s;
+      const sign = r.d >= 0 ? '+' : '−';
+      return `<td class="${win ? 'win' : ''}">${sign}${sd(c, Math.abs(r.d))} ± ${sd(c, r.s)}</td>`;
+    }).join('') + '</tr>';
+  }
+  document.getElementById('t1').innerHTML = h + '</tbody>';
+  document.getElementById('t1').insertAdjacentHTML('afterend', '<p class="note">Base and GRPO rows: levels. Method rows: change vs GRPO paired by RL seed, ± SE over seeds; pass@k in percentage points.</p>');
+}
+
+// table 2: parity
+{
+  const legacy = {grpo: {p1: 0.885, p128: 0.977, da: null}, novelty: {p1: 0.890, p128: 0.977, da: 0.34}};
+  const ks = PS.ks, k1 = ks.indexOf(1), k128 = ks.indexOf(128);
+  const row = (m) => {
+    const x = PS.methods[m], gg = PS.methods.grpo;
+    const p1 = x.map(r => r.passk[k1]), p128 = x.map(r => r.passk[k128]);
+    const da = x.map((r, i) => r.distinct_acc - r.distinct_acc_grpo);
+    return `<tr><td>${esc(NAMES[m])}</td><td>${mean(p1).toFixed(3)} ± ${se(p1).toFixed(3)}</td><td>${legacy[m].p1.toFixed(3)}</td><td>${mean(p128).toFixed(3)}</td><td>${legacy[m].p128.toFixed(3)}</td>` +
+      `<td>${m === 'grpo' ? '' : '+' + mean(da).toFixed(2) + ' ± ' + se(da).toFixed(2)}</td><td>${legacy[m].da == null ? '' : '+' + legacy[m].da.toFixed(2) + ' ± 0.06'}</td></tr>`;
+  };
+  document.getElementById('t2').innerHTML = '<thead><tr><th>Held-out</th><th>pass@1 new</th><th>legacy</th><th>pass@128 new</th><th>legacy</th><th>Δ distinct vs GRPO new</th><th>legacy</th></tr></thead><tbody>' + row('grpo') + row('novelty') + '</tbody>';
+}
+
+// table 3: tiny bases
+{
+  const T = [
+    ['3-SAT, 8 vars / 20 clauses', 'sat_pass15', 0.150, 0.149, 0.149, 0.835, 0.847, 0.119, 0.119, 17],
+    ['Subset sum, 10 ints', 'subset_pass14', 0.138, 0.140, 0.139, 0.871, 0.865, 0.156, 0.149, 16],
+    ['Latin square 5x5', 'latin_pass17', 0.165, 0.162, 0.166, 0.833, 0.820, 0.285, 0.287, 6],
+    ['Latin square 5x5', 'latin_pass20', 0.198, 0.201, 0.205, 0.854, 0.872, 0.337, 0.343, 6],
+    ['10-queens, 2 rows given', 'queens_pass15', 0.151, 0.151, 0.145, 0.744, 0.746, 0.168, 0.162, 10],
+    ['10-queens, 2 rows given', 'queens_pass23', 0.228, 0.230, 0.231, 0.872, 0.876, 0.250, 0.256, 10],
+    ['10-queens, 2 rows given', 'queens_pass41', 0.408, 0.406, 0.409, 0.959, 0.962, 0.357, 0.364, 10]];
+  document.getElementById('t3').innerHTML = '<thead><tr><th>Task</th><th>Checkpoint</th><th>pass@1</th><th>exact pass@1</th><th>package</th><th>pass@16</th><th>package</th><th>coverage</th><th>package</th><th>median solutions</th></tr></thead><tbody>' +
+    T.map(r => `<tr>${r.map((v, i) => `<td>${esc(typeof v === 'number' && i < 9 ? v.toFixed(3) : v)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+
+// GPU bars
+{
+  const B = [['Full run, 2 CPU cores', 405, ''], ['Full run, RTX 4090', 13, 'm'], ['Eval 300×512, CPU', 48.3, ''], ['Eval 300×512, 4090', 2.4, 'm'], ['RL step, CPU (ms)', 174, ''], ['RL step, 4090 (ms)', 15, 'm']];
+  const unit = (l) => l.includes('(ms)') ? ' ms' : ' s';
+  const pairs = [[0, 1], [2, 3], [4, 5]];
+  document.getElementById('bars').innerHTML = pairs.map(([a, b]) => [a, b].map(i => {
+    const [l, v, c] = B[i]; const mx = B[a][1];
+    return `<div class="bar"><span>${esc(l.replace(' (ms)', ''))}</span><i class="${c}" style="width:${Math.max(1, 100 * v / mx)}%"></i><em>${v}${unit(l)}</em></div>`;
+  }).join('')).join('<div style="height:8px"></div>');
+}
+
+function draw() {
+  if (!window.Plotly) return;
+  const C = col();
+  const L = (extra) => Object.assign({paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: {family: 'Inter, sans-serif', size: 13, color: C.ink},
+    margin: {l: 56, r: 12, t: 64, b: 48}, xaxis: {gridcolor: C.rule, zerolinecolor: C.mut, linecolor: C.rule}, yaxis: {gridcolor: C.rule, zerolinecolor: C.mut, linecolor: C.rule},
+    legend: {orientation: 'h', x: 0, y: 1.02, yanchor: 'bottom', font: {size: 12}}, hovermode: 'closest'}, extra);
+  const cfg = {displayModeBar: false, responsive: true};
+
+  // hero: coverage by task
+  const ht = [{x: ENVS.map(([, l]) => l), y: ENVS.map(([e]) => E[e].base.coverage), name: 'Base (SFT)', type: 'bar', marker: {color: 'rgba(0,0,0,0)', line: {color: C.b, width: 2}},
+    hovertemplate: 'Base %{x}: %{y:.2f}<extra></extra>'}];
+  for (const m of ['grpo'].concat(ORDER)) {
+    const v = ENVS.map(([e]) => E[e].methods[m].map(r => r.coverage));
+    ht.push({x: ENVS.map(([, l]) => l), y: v.map(mean), error_y: {type: 'data', array: v.map(se), color: C.mut, thickness: 1, width: 2}, name: NAMES[m], type: 'bar',
+      marker: {color: m === 'grpo' ? C.g : C.m[m]}, hovertemplate: NAMES[m] + ' %{x}: %{y:.2f}<extra></extra>'});
+  }
+  Plotly.react('hero', ht, L({barmode: 'group', bargap: 0.18, xaxis: {gridcolor: C.rule, linecolor: C.rule}, yaxis: {title: {text: 'coverage'}, range: [0, 1], gridcolor: C.rule, linecolor: C.rule}}), cfg);
+
+  // Phase 1: delta pass@k vs k
+  const ks = P1.ks;
+  const tr = [];
+  const best = 'novelty';
+  const dk = m => ks.map((k, j) => P1.methods[m].map((r, i) => r.passk[j] - g[i].passk[j]));
+  const bd = dk(best);
+  tr.push({x: ks.concat(ks.slice().reverse()), y: bd.map(a => 100 * (mean(a) + 2 * se(a))).concat(bd.map(a => 100 * (mean(a) - 2 * se(a))).reverse()),
+    fill: 'toself', fillcolor: C.m[best].replace('rgb', 'rgba').replace(')', ',0.15)'), line: {width: 0}, hoverinfo: 'skip', showlegend: false});
+  for (const m of ORDER) {
+    const d = dk(m);
+    tr.push({x: ks, y: d.map(a => 100 * mean(a)), name: NAMES[m], mode: 'lines+markers', line: {color: C.m[m], width: m === best ? 3 : 2}, marker: {size: 5},
+      hovertemplate: NAMES[m] + '<br>k=%{x}: %{y:+.1f} pts<extra></extra>'});
+  }
+  Plotly.react('p1k', tr, L({xaxis: {type: 'log', tickvals: ks, ticktext: ks.map(String), title: {text: 'k (samples)'}, gridcolor: C.rule, linecolor: C.rule},
+    yaxis: {title: {text: 'Δ pass@k vs GRPO (pts)'}, gridcolor: C.rule, zerolinecolor: C.mut, zerolinewidth: 2}}), cfg);
+
+  // scatter coverage vs KL
+  const st = [{x: [P1.base.coverage], y: [P1.base.kl], name: 'Base (SFT)', mode: 'markers', marker: {size: 14, color: 'rgba(0,0,0,0)', line: {color: C.b, width: 2}}, hovertemplate: 'Base<br>coverage %{x:.3f}<br>KL %{y:.2f}<extra></extra>'},
+    {x: g.map(r => r.coverage), y: g.map(r => r.kl), name: 'GRPO', mode: 'markers', marker: {size: 10, color: C.g, symbol: 'square'}, hovertemplate: 'GRPO<br>coverage %{x:.3f}<br>KL %{y:.2f}<extra></extra>'}];
+  for (const m of ORDER) st.push({x: P1.methods[m].map(r => r.coverage), y: P1.methods[m].map(r => r.kl), name: NAMES[m], mode: 'markers', marker: {size: 9, color: C.m[m]},
+    hovertemplate: NAMES[m] + '<br>coverage %{x:.3f}<br>KL %{y:.2f}<extra></extra>'});
+  Plotly.react('scatter', st, L({xaxis: {title: {text: 'coverage of the solution set'}, gridcolor: C.rule, linecolor: C.rule}, yaxis: {title: {text: 'KL(U‖P), lower is more even'}, gridcolor: C.rule, linecolor: C.rule}}), cfg);
+
+  // curve: distinct/group during training
+  const ct = [];
+  for (const m of ['grpo'].concat(ORDER)) {
+    const runs = P1.methods[m]; const steps = runs[0].curve.map(c => c[0]);
+    ct.push({x: steps, y: steps.map((_, j) => mean(runs.map(r => r.curve[j][2]))), name: NAMES[m], mode: 'lines',
+      line: {color: m === 'grpo' ? C.g : C.m[m], width: m === 'grpo' ? 3 : 1.6}, hovertemplate: NAMES[m] + '<br>step %{x}: %{y:.2f}<extra></extra>'});
+  }
+  Plotly.react('curve', ct, L({xaxis: {title: {text: 'RL step'}, gridcolor: C.rule, linecolor: C.rule}, yaxis: {title: {text: 'distinct correct / group of 8'}, gridcolor: C.rule, linecolor: C.rule}}), cfg);
+
+  // SFT resume
+  const sf = [];
+  for (const [t, c] of [['latin', C.m.eigbase], ['subset', C.m.novelty]]) {
+    const o = D['sft_' + t].old, n = D['sft_' + t].new;
+    sf.push({x: o.map(p => p[0]), y: o.map(p => p[1]), name: (t === 'latin' ? 'Latin' : 'Subset') + ', CPU (200k examples)', mode: 'lines', line: {color: c, width: 1, dash: 'dot'}, hovertemplate: 'step %{x}: %{y:.3f}<extra></extra>'});
+    sf.push({x: n.map(p => p[0]), y: n.map(p => p[1]), name: (t === 'latin' ? 'Latin' : 'Subset') + ', GPU resume (2M)', mode: 'lines', line: {color: c, width: 2.5}, hovertemplate: 'step %{x}: %{y:.3f}<extra></extra>'});
+  }
+  Plotly.react('sft', sf, L({xaxis: {title: {text: 'SFT step'}, gridcolor: C.rule, linecolor: C.rule}, yaxis: {title: {text: 'held-out pass@1'}, gridcolor: C.rule, linecolor: C.rule, rangemode: 'tozero'}}), cfg);
+}
+draw();
+new MutationObserver(draw).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener?.('change', draw);
+}
+</script>
+</body>
+</html>

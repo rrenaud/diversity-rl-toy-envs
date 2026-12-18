@@ -1,0 +1,6 @@
+device cuda NVIDIA GeForce RTX 4090
+B=   256: sample     10.6 ms (41.54 us/seq) | verify    0.2 ms | to-lists    0.1 ms
+         train fwd+bwd 4.6 ms  -> RL step ~15 ms + bonuses
+B=  4096: sample     49.5 ms (12.08 us/seq) | verify    0.4 ms | to-lists   34.9 ms
+B= 65536: sample    790.2 ms (12.06 us/seq) | verify    0.5 ms | to-lists  127.2 ms
+eval 300 problems x 512 samples: 2.4 s

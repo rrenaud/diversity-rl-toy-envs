@@ -6,7 +6,7 @@ measured, not estimated.
 
 | Environment | Status | Files |
 |---|---|---|
-| Graph path-finding | 14 RL methods compared on one base, one seed | `passk_graph.py` and everything below |
+| Graph path-finding | 14 RL methods on the strong base (one seed); Phase 1 weak-base sweep (3 seeds) | `envs/graph_paths/` |
 | Subset sum, 5x5 Latin square, 3-SAT, 10-queens | SFT bases trained, to be ported | see [PLAN.md](PLAN.md) |
 
 ## Environment 1: graph path-finding
@@ -17,8 +17,9 @@ Because the graph is known, we can count exactly how many *distinct* correct pat
 
 Write-up: [Diversity rewards for RLVR: graph path-finding toy results](https://claude.ai/artifact/9qCmCEWV54np6JSLvw7V5T) (private until shared).
 
-Everything here runs on 2 CPU cores: about 7 minutes to pretrain the base model once, then about
-2.5 minutes of RL plus about 7 minutes of evaluation per method.
+Cost per run (400 RL steps + eval): about 2.5 minutes on 2 CPU cores at n=128 and about 7 minutes at n=512,
+or about 15 seconds on an RTX 4090 (`results/bench/`). The base model trains in under a minute.
+The legacy single-file script took about 10 minutes per run on CPU.
 
 ![Δ vs GRPO](figures/summary_vs_grpo.png)
 
@@ -104,36 +105,101 @@ and distinct correct paths per problem 2.40 → 2.08.
    is about 11% of a step. At LLM scale, gradient-based signals need the group's Gram matrix computed
    without materializing V×d gradients.
 
+## Results: weak base, 3 RL seeds (Phase 1)
+
+`results/phase1_graph_weak/summary.md` has both splits and every metric. Base `checkpoints/weak0.pt`
+(`run2.json` config, retrained: pass@1 0.19, pass@512 0.67). n=512 samples per problem on 400 held-out
+pairs. Δ vs GRPO, mean over 3 RL seeds ± SE over seeds; **bold** = at least 3 SE.
+
+| Method | pass@1 | pass@8 | pass@512 | distinct, matched acc. | coverage | KL(U‖P) |
+|---|---|---|---|---|---|---|
+| GRPO | 0.615 | 0.755 | 0.873 | 2.11 | 0.714 | 1.68 |
+| LOO-Eigen, base states | **+0.027 ± 0.001** | **+0.046 ± 0.013** | +0.020 ± 0.012 | **+0.96 ± 0.03** | **+0.096 ± 0.012** | **−0.71 ± 0.05** |
+| LOO-Eigen, gradients | +0.006 ± 0.003 | **+0.041 ± 0.013** | +0.023 ± 0.010 | **+0.97 ± 0.03** | **+0.090 ± 0.014** | **−0.70 ± 0.03** |
+| Novelty (edge Jaccard) | **+0.019 ± 0.006** | **+0.053 ± 0.012** | +0.028 ± 0.017 | **+0.90 ± 0.04** | **+0.095 ± 0.015** | **−0.63 ± 0.05** |
+| Unlikeliness | +0.022 ± 0.012 | +0.041 ± 0.018 | +0.026 ± 0.009 | **+0.86 ± 0.03** | **+0.089 ± 0.017** | **−0.66 ± 0.08** |
+| Fake reward | +0.026 ± 0.009 | +0.038 ± 0.023 | +0.017 ± 0.022 | **+0.77 ± 0.07** | +0.074 ± 0.032 | **−0.54 ± 0.12** |
+
+Base model: coverage 0.571, KL(U‖P) 0.90.
+
+1. **On a weak base, diversity bonuses help pass@k, not just diversity.** Every method gains 4–5 points of
+   pass@8 over GRPO (at least 3 SE for both eigen variants and novelty), and none costs pass@1. Pass@512 gains (+2–3 points) are about 2 SE: suggestive,
+   not established.
+2. **GRPO concentrates mass even as it widens coverage.** It moves coverage 0.57 → 0.71 but KL from
+   uniform 0.90 → 1.68. The bonuses keep KL near the base model's (0.97–1.14) while reaching 0.79–0.81
+   coverage.
+3. **The ranking is flat.** The domain-agnostic eigen signals match the task-specific novelty bonus
+   again. Fake reward is the weakest and the noisiest.
+4. **Parity.** Rerun through the new code with 3 seeds on the strong base (`results/parity_graph_strong/`),
+   GRPO gets held-out pass@1 0.879 ± 0.005 (legacy single seed 0.885). Novelty vs GRPO: Δ pass@1
+   −0.004 ± 0.004 and Δ distinct at matched accuracy +0.39 ± 0.04 (legacy +0.34 ± 0.06 over problems).
+
+## Results: four more tasks, weak bases, 3 RL seeds (Phase 3)
+
+3-SAT (8 vars, 20 clauses), subset sum (10 ints), 5x5 Latin square (8 givens) and 10-queens (2 rows
+given), ported from `tiny-passk-tasks` into `envs/tiny_tasks/`. Bases are that package's checkpoints at
+held-out pass@1 0.14–0.17; bonus weights are the graph-tuned ones, unchanged. Full tables:
+`results/phase3_<task>/summary.md`. Held out, 512 samples per problem:
+
+| Task | Coverage: base → GRPO | pass@512: base → GRPO | Bonuses vs GRPO |
+|---|---|---|---|
+| 3-SAT | 0.90 → 0.09 | 1.00 → 0.69 | Every bonus wins on pass@512 and coverage at ≥ 3 SE; unlikeliness 0.98 pass@512, coverage 0.34 |
+| 10-queens | 0.74 → 0.15 | 1.00 → 0.73 | LOO-Eigen base: +0.07 pass@512, +0.04 coverage (≥ 3 SE); novelty wins on coverage |
+| Subset sum | 0.90 → 0.42 | 1.00 → 0.94 | All positive, none at 3 SE: one GRPO seed collapsed (pass@1 0.04), no bonus run did |
+| Latin square | 0.93 → 0.42 | 0.995 → 0.87 | Nothing at 3 SE; novelty costs 3.4 pts of pass@1 |
+
+1. **GRPO collapses diversity on every new task**, far more than on graphs (where weak-base GRPO raised
+   pass@512). Final-answer-only reward and large solution sets make the narrowing stark.
+2. **The bonuses slow it down but don't stop it.** Even the best keeps a third to two-thirds of the base
+   coverage. No bonus costs pass@1 except novelty on Latin squares.
+3. **Soft Q at its graph setting (R = 12) goes to pass@1 0** on all four tasks (no process reward there).
+4. Running: the same methods across base quality (Latin 5 levels, queens 3, subset 2, graph 2) and
+   bonuses at 2x / 4x weight plus a GRPO + KL-to-base reference (`--kl_base`).
+
+The task bases live in `tiny-passk-tasks/` (gitignored: 2.3 GB of SFT checkpoints and resume state);
+`envs/tiny_tasks/tasks.py` is a verbatim copy of its task code. `scripts/check_tiny_bases.py` checks
+the ported envs against the package's own numbers; all 7 shipped bases match within noise.
+
 ## Caveats
 
-- **One RL seed.** The ± covers evaluation noise only; RL seed-to-seed variance is usually larger. With
-  about 12 methods compared against GRPO at 2 SE, expect about 0.6 false wins by chance.
-- **Ceiling.** The best methods land at about the base model's own diversity (≈2.7 matched-accuracy
-  paths), and pass@128 is at about 0.98, so the strong base can't rank the top methods or show pass@k
-  gains.
-- `--seed` changes the graph and the base model too. A separate RL seed flag is still to do.
-- Distinct paths is close to what the novelty bonus optimizes, so it may overstate that method. Small
-  detours count as distinct.
+- **Strong-base table: one RL seed.** Its ± covers evaluation noise only. The weak-base table uses SE
+  over 3 seeds, which is itself rough with 2 degrees of freedom.
+- **Ceiling.** On the strong base the best methods land at about the base model's own diversity (≈2.7
+  matched-accuracy paths), and pass@128 is at about 0.98, so it can't rank the top methods or show pass@k
+  gains. The weak base doesn't have this problem.
+- Distinct paths is close to what the novelty bonus optimizes, so it may overstate that method. Coverage
+  and KL(U‖P) are exact and don't share that bias. On graphs canonical = the path itself (no aliasing).
+- Graph solution sets are small (median 1–2 paths per pair, max 26), so "distinct" saturates quickly.
 
 ## Next
 
-Weak base (`run2.json` config) × 3 RL seeds × {GRPO, novelty, eigen-grad, unlikeliness}, with n=512
-samples, plus exact solution-set coverage and KL to the uniform distribution over valid paths via DP.
-Then move beyond graphs: random 3-SAT with 8–10 variables, or subset sum, both with exactly countable
-solution sets.
+See PLAN.md: base-quality and bonus-strength sweeps (queued), soft Q tuned for final-answer rewards.
 
 ## Layout
 
 ```
-passk_graph.py      task, model, SFT, all RL variants, eval (single file; see --help)
-compare.py          paired comparison table: python3 compare.py NAME=results/x.json ...
-plot_passk.py       pass@k curves + paired-difference panel for one run
-summarize.py        builds results/summary.md, figures/summary_vs_grpo.png, scripts/run_all.sh
-scripts/run_all.sh  exact commands for every saved result
-checkpoints/        base1.pt: strong-base SFT model + its cached eval
-results/            per-run JSON: args, per-problem correct counts and distinct-path counts
-logs/               training logs (reward, distinct paths/group, all-correct fraction)
-tools/              diagnostics: grad-distance and eigen separation, logit scale, timing
+train.py                 entry point: SFT base (or load --base_ckpt), RL with any method flag, eval
+core/model.py            GPT with a KV-cached sampler (loads the original checkpoints unchanged)
+core/rl.py               RL loop and every method flag; --seed builds the env, --rl_seed seeds RL
+core/bonuses.py          novelty, LOO-EigenScore (batched), head gradients, fake reward, unlikeliness, PKPO
+core/eval.py             pass@k, distinct correct (canonical), coverage, exact KL to uniform / P(valid)
+envs/base.py             environment interface (prompt, verify, canonical, solutions, sft_example, distance)
+envs/graph_paths/        graph env; legacy/ holds the original single-file script, its tools and run_all.sh
+envs/tiny_tasks/         3-SAT, subset sum, Latin square, N-queens (task code copied from tiny-passk-tasks)
+scripts/sweep.py         method x RL-seed sweeps as a parallel process pool (CPU or inside one gpuq job)
+scripts/summarize_sweep.py  mean and SE over seeds, wins at 3 SE vs GRPO -> <sweep>/summary.md, .png
+scripts/parity.py        new code vs a saved legacy result, paired by problem
+scripts/bench.py         per-part timings (sampling, update, eval) on CPU or GPU
+scripts/phase3.sh        run a list of sweeps in one gpuq job ($SWEEPS); phase3_cpu.sh for CPU
+scripts/check_tiny_bases.py  ported tiny-task envs vs the package's own base numbers
+results/report/          partial-results page: build_data.py + template -> partial_results.html (render.sh)
+checkpoints/             base1.pt (strong base), weak0.pt (weak base) + cached base evals
+results/                 legacy run1*/run2 JSONs; one folder per sweep
+tests/                   vectorized bonuses == reference loops
 ```
 
-Requires `torch`, `numpy`, `matplotlib`. Run from the repo root.
+Example: `python3 train.py --env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.25 --min_dist 3
+--rl_lr 3e-4 --base_ckpt checkpoints/base1.pt --novelty 0.5 --rl_seed 1 --out results/x.json`.
+Unknown `--key value` flags go to the environment constructor.
+
+Requires `torch`, `numpy`, `matplotlib`. Run from the repo root. Uses CUDA when available (`--device cpu` to force CPU).

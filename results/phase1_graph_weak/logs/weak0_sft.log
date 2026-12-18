@@ -1,0 +1,5 @@
+env graph_paths {'n_nodes': 200, 'edge_p': 0.03, 'sft_frac': 0.1, 'min_dist': 4} splits {'sft': 128, 'rl': 576, 'heldout': 577} params 0.65M device cpu
+loaded base checkpoints/weak0.pt
+[base] heldout: p@1=0.191 p@2=0.263 p@4=0.332 p@8=0.398 p@16=0.458 p@32=0.509 p@64=0.552 p@128=0.590 p@256=0.628 p@512=0.665 | distinct=1.40 coverage=0.571 KL(U||P)=0.896 eff_sols=1.52 exact_p@1=0.191
+[base] rl: p@1=0.192 p@2=0.262 p@4=0.329 p@8=0.388 p@16=0.440 p@32=0.485 p@64=0.527 p@128=0.563 p@256=0.593 p@512=0.620 | distinct=1.29 coverage=0.521 KL(U||P)=0.875 eff_sols=1.56 exact_p@1=0.192
+sft_only: base ready

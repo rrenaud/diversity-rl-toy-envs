@@ -4,7 +4,27 @@ Goal: find out which diversity methods keep RL from collapsing onto one solution
 diversity turns into higher pass@k, across several small environments whose solution sets can be
 counted exactly. Every run should fit on 2 CPU cores or one RTX 4090.
 
-## Where things stand (Dec 16, 2026)
+## Progress (Dec 17, 2026)
+
+- **Phase 0 done.** `core/` + `envs/` + `train.py`; the legacy script is under `envs/graph_paths/legacy/`.
+  KV cache, vectorized verifier and batched LOO-Eigen added. Parity: 3-seed strong-base reruns match the
+  saved GRPO and novelty results (`results/parity_graph_strong/`).
+- **Phase 1 done.** `--rl_seed`; exact coverage, KL(U‖P), effective solutions and exact pass@1 from
+  `solutions()`; distinct in canonical units; `scripts/summarize_sweep.py` (SE over seeds, 3-SE wins).
+  Weak-base sweep, 6 methods × 3 seeds at n=512: `results/phase1_graph_weak/summary.md`.
+- **GPU.** A run takes about 15 s on the 4090 vs about 7 min on 2 CPU cores, so a 72-run sweep takes
+  about 20 GPU-minutes (`scripts/sweep.py --device cuda`). Python overhead now dominates.
+- **Phase 2 done (Dec 17).** `envs/tiny_tasks/` (3-SAT, subset, Latin, queens); all 7 shipped bases match
+  the package's numbers through the new eval. SFT resumed on the GPU with 2M examples: Latin was
+  data-limited (0.23 → 0.65 pass@1; bases at 0.15/0.25/0.40/0.50/0.60); subset levels off near 0.23.
+  Fixed: Q-learning padding on fixed-length tasks and on empty generations; queens RL pool (only 1,432
+  prompts outside the test set); eval batches sized by tokens (long SAT prompts ran out of GPU memory).
+- **Phase 3 done (Dec 17).** 6 methods × 3 seeds × 4 tasks, weak bases: see README. GRPO collapses
+  everywhere; bonuses win big on 3-SAT, modestly on queens, not on Latin. 72 runs took 19 GPU-minutes.
+- **Queued:** Phase 4, methods (+ gradient-distance weight) across base quality; Phase 5, bonuses at
+  2x / 4x weight and GRPO + KL-to-base (`--kl_base`). Soft Q needs tuning for final-answer rewards.
+
+## Where things stood (Dec 16, 2026)
 
 - **Graph path-finding** (this repo): 14 RL methods compared on the strong base, one seed. Five methods
   add 0.28–0.39 distinct correct paths over GRPO at no pass@1 cost. The strong base has hit a ceiling:

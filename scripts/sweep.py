@@ -1,0 +1,132 @@
+"""Run a method x RL-seed sweep as a pool of parallel train.py processes.
+
+    python3 scripts/sweep.py phase1_graph_weak --device cuda --parallel 6
+    python3 scripts/sweep.py phase1_graph_weak --dry_run
+
+The models are tiny, so one GPU (or a few CPU cores each) serves several runs at once; inside a single
+gpuq reservation use --device cuda --parallel N. Runs whose output JSON exists are skipped, so a sweep
+can be resumed. Exits non-zero if any run failed.
+"""
+import argparse, json, os, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PY = sys.executable
+
+GRAPH_WEAK = ("--env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.1 --min_dist 4 --sft_steps 1500 "
+              "--rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/weak0.pt")
+
+PHASE1_METHODS = {
+    "grpo": "",
+    "novelty": "--novelty 0.5",
+    "eiggrad": "--eigen 0.5 --eigen_src grad",
+    "eigbase": "--eigen 0.5",
+    "unlikely": "--unlikely 0.25",
+    "fake": "--fake 1.0",
+}
+
+GRAPH_STRONG = ("--env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.25 --min_dist 3 --rl_lr 3e-4 "
+                "--n_eval 128 --max_eval_problems 300 --base_ckpt checkpoints/base1.pt")
+
+# Phase 3: the shipped weak bases (held-out pass@1 0.14-0.17, all checked against the package's numbers)
+TINY_BASES = {"sat": "sat/sat_pass15.pt", "subset": "subset/subset_pass14.pt",
+              "latin": "latin/latin_pass17.pt", "queens": "queens/queens_pass15.pt"}
+TINY_COMMON = "--rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt tiny-passk-tasks/checkpoints/{}"
+PHASE3_METHODS = {**PHASE1_METHODS, "softq": "--algo q --soft_q --q_reward 12.0"}
+
+PHASE5_METHODS = {
+    "novelty_x2": "--novelty 1.0", "novelty_x4": "--novelty 2.0",
+    "eigbase_x2": "--eigen 1.0", "eigbase_x4": "--eigen 2.0",
+    "eiggrad_x2": "--eigen 1.0 --eigen_src grad", "eiggrad_x4": "--eigen 2.0 --eigen_src grad",
+    "unlikely_x2": "--unlikely 0.5", "unlikely_x4": "--unlikely 1.0",
+    "fake_x2": "--fake 2.0", "fake_x4": "--fake 4.0",
+    "kl0.05": "--kl_base 0.05", "kl0.2": "--kl_base 0.2",
+}
+
+SWEEPS = {
+    # Phase 0 check: new code vs the saved single-seed legacy results (results/run1*.json)
+    "parity_graph_strong": dict(common=GRAPH_STRONG, methods={"grpo": "", "novelty": "--novelty 0.5"},
+                                seeds=[0, 1, 2], out="results/parity_graph_strong"),
+    "phase1_graph_weak": dict(common=GRAPH_WEAK, methods=PHASE1_METHODS, seeds=[0, 1, 2],
+                              out="results/phase1_graph_weak"),
+    **{f"phase3_{t}": dict(common=f"--env {t} " + TINY_COMMON.format(b), methods=PHASE3_METHODS,
+                           seeds=[0, 1, 2], out=f"results/phase3_{t}") for t, b in TINY_BASES.items()},
+    # Phase 4: same methods (+ gradient-distance weight) across base quality. Out dirs: results/phase4/<env>_<base>
+    **{f"phase4_{t}_{b}": dict(common=f"--env {t} --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt {path}",
+                              methods={**PHASE1_METHODS, "gdw": "--grad_div 1.0"}, seeds=[0, 1, 2], out=f"results/phase4/{t}_{b}")
+       for t, b, path in [("latin", "p25", "tiny-passk-tasks/runs/latin/selected/pass25.pt"),
+                          ("latin", "p40", "tiny-passk-tasks/runs/latin/selected/pass40.pt"),
+                          ("latin", "p50", "tiny-passk-tasks/runs/latin/selected/pass50.pt"),
+                          ("latin", "p60", "tiny-passk-tasks/runs/latin/selected/pass60.pt"),
+                          ("subset", "p25", "tiny-passk-tasks/runs/subset/selected/pass25.pt"),
+                          ("queens", "p23", "tiny-passk-tasks/checkpoints/queens/queens_pass23.pt"),
+                          ("queens", "p41", "tiny-passk-tasks/checkpoints/queens/queens_pass41.pt")]},
+    "phase4_graph_strong": dict(common=GRAPH_STRONG.replace("--n_eval 128 --max_eval_problems 300", "--n_eval 512 --max_eval_problems 400"),
+                                methods={**PHASE1_METHODS, "gdw": "--grad_div 1.0"}, seeds=[0, 1, 2], out="results/phase4/graph_strong"),
+    # gradient-distance weight at the weak bases, to complete Phase 3
+    **{f"phase4_gdw_{t}": dict(common=f"--env {t} " + TINY_COMMON.format(b), methods={"gdw": "--grad_div 1.0"}, seeds=[0, 1, 2],
+                               out=f"results/phase3_{t}") for t, b in TINY_BASES.items()},
+    "phase4_gdw_graph": dict(common=GRAPH_WEAK, methods={"gdw": "--grad_div 1.0"}, seeds=[0, 1, 2], out="results/phase1_graph_weak"),
+    # Phase 5: stronger bonuses (2x and 4x the graph-tuned weights) + GRPO with a KL-to-base penalty, weak bases.
+    # Written next to the Phase 3 / Phase 1 runs so each summary compares against the same GRPO seeds.
+    **{f"phase5_{t}": dict(common=c, methods=PHASE5_METHODS, seeds=[0, 1, 2], out=o)
+       for t, c, o in [(t, f"--env {t} " + TINY_COMMON.format(b), f"results/phase3_{t}") for t, b in TINY_BASES.items()]
+       + [("graph", GRAPH_WEAK, "results/phase1_graph_weak")]},
+    "phase3_graph_softq": dict(common=GRAPH_WEAK, methods={"softq": PHASE3_METHODS["softq"]}, seeds=[0, 1, 2],
+                               out="results/phase1_graph_weak"),
+}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("sweep", choices=list(SWEEPS))
+    p.add_argument("--device", default="cuda")
+    p.add_argument("--parallel", type=int, default=6)
+    p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--only", default="", help="comma-separated method names")
+    p.add_argument("--seeds", default="", help="comma-separated rl seeds (default: the sweep's)")
+    p.add_argument("--dry_run", action="store_true")
+    a = p.parse_args()
+    sw = SWEEPS[a.sweep]
+    out_dir = os.path.join(ROOT, sw["out"]); os.makedirs(os.path.join(out_dir, "logs"), exist_ok=True)
+    seeds = [int(s) for s in a.seeds.split(",")] if a.seeds else sw["seeds"]
+    methods = {k: v for k, v in sw["methods"].items() if not a.only or k in a.only.split(",")}
+    jobs = []
+    for seed in seeds:                       # seed-major order: a partial sweep covers every method
+        for name, flags in methods.items():
+            out = os.path.join(out_dir, f"{name}_s{seed}.json")
+            if os.path.exists(out):
+                continue
+            cmd = (f"{PY} train.py {sw['common']} {flags} --rl_seed {seed} --device {a.device} "
+                   f"--threads {a.threads} --out {os.path.relpath(out, ROOT)}").split()
+            jobs.append((f"{name}_s{seed}", cmd, os.path.join(out_dir, "logs", f"{name}_s{seed}.log")))
+    print(f"{len(jobs)} runs to do, {a.parallel} at a time", flush=True)
+    if a.dry_run:
+        for n, c, _ in jobs: print(n, " ".join(c))
+        return
+    progress = os.environ.get("CW_JOB_PROGRESS")
+    running, failed, done = {}, [], 0
+    t0 = time.time()
+    while jobs or running:
+        while jobs and len(running) < a.parallel:
+            n, c, log = jobs.pop(0)
+            pr = subprocess.Popen(c, cwd=ROOT, stdout=open(log, "w"), stderr=subprocess.STDOUT)
+            running[pr.pid] = (n, pr)
+        pid, status = os.wait()              # block until any child exits
+        if pid not in running:
+            continue
+        n, pr = running.pop(pid)
+        rc = os.waitstatus_to_exitcode(status); pr.returncode = rc
+        done += 1
+        if rc != 0: failed.append(n)
+        print(f"[{time.time() - t0:6.0f}s] {n} exit {rc} ({done} done, {len(running)} running, "
+              f"{len(jobs)} queued)", flush=True)
+        if progress:
+            with open(progress, "a") as f:
+                f.write(json.dumps({"t": time.time(), "step": done, "total": done + len(running) + len(jobs),
+                                    "msg": f"{n} exit {rc}"}) + "\n")
+    if failed:
+        print("FAILED:", failed, flush=True); sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

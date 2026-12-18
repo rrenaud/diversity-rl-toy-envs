@@ -1,0 +1,25 @@
+env sat {} splits {'heldout': 1024, 'rl': 20000, 'sft': 20000} params 0.80M device cuda
+loaded base tiny-passk-tasks/checkpoints/sat/sat_pass15.pt {'vocab': 21, 'max_len': 69, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 69}
+[base] heldout: p@1=0.143 p@2=0.258 p@4=0.432 p@8=0.644 p@16=0.832 p@32=0.944 p@64=0.987 p@128=0.997 p@256=1.000 p@512=1.000 | distinct=15.46 coverage=0.895 KL(U||P)=0.218 eff_sols=14.06 exact_p@1=0.143
+[base] rl: p@1=0.154 p@2=0.276 p@4=0.453 p@8=0.661 p@16=0.841 p@32=0.947 p@64=0.988 p@128=0.998 p@256=1.000 p@512=1.000 | distinct=15.90 coverage=0.897 KL(U||P)=0.224 eff_sols=14.24 exact_p@1=0.155
+rl 0 reward 0.145 task_reward 0.145 distinct_correct/group 1.09 all_correct_groups 0.00
+rl 25 reward 0.266 task_reward 0.266 distinct_correct/group 1.03 all_correct_groups 0.01
+rl 50 reward 0.363 task_reward 0.363 distinct_correct/group 0.75 all_correct_groups 0.06
+rl 75 reward 0.191 task_reward 0.191 distinct_correct/group 0.50 all_correct_groups 0.09
+rl 100 reward 0.410 task_reward 0.410 distinct_correct/group 0.72 all_correct_groups 0.12
+rl 125 reward 0.430 task_reward 0.430 distinct_correct/group 0.78 all_correct_groups 0.16
+rl 150 reward 0.359 task_reward 0.359 distinct_correct/group 0.75 all_correct_groups 0.18
+rl 175 reward 0.414 task_reward 0.414 distinct_correct/group 0.53 all_correct_groups 0.16
+rl 200 reward 0.430 task_reward 0.430 distinct_correct/group 0.47 all_correct_groups 0.23
+rl 225 reward 0.078 task_reward 0.078 distinct_correct/group 0.28 all_correct_groups 0.20
+rl 250 reward 0.266 task_reward 0.266 distinct_correct/group 0.44 all_correct_groups 0.21
+rl 275 reward 0.250 task_reward 0.250 distinct_correct/group 0.34 all_correct_groups 0.24
+rl 300 reward 0.332 task_reward 0.332 distinct_correct/group 0.38 all_correct_groups 0.21
+rl 325 reward 0.363 task_reward 0.363 distinct_correct/group 0.56 all_correct_groups 0.23
+rl 350 reward 0.316 task_reward 0.316 distinct_correct/group 0.53 all_correct_groups 0.24
+rl 375 reward 0.445 task_reward 0.445 distinct_correct/group 0.66 all_correct_groups 0.25
+rl 399 reward 0.246 task_reward 0.246 distinct_correct/group 0.28 all_correct_groups 0.23
+[rl] heldout: p@1=0.235 p@2=0.247 p@4=0.256 p@8=0.268 p@16=0.287 p@32=0.319 p@64=0.370 p@128=0.448 p@256=0.549 p@512=0.650 | distinct=1.36 coverage=0.078 KL(U||P)=9.822 eff_sols=1.55 exact_p@1=0.235
+[rl] rl: p@1=0.234 p@2=0.245 p@4=0.255 p@8=0.268 p@16=0.288 p@32=0.319 p@64=0.366 p@128=0.436 p@256=0.527 p@512=0.627 | distinct=1.44 coverage=0.077 KL(U||P)=9.531 eff_sols=1.54 exact_p@1=0.234
+timing base_eval=14.3s rl=7.1s eval=9.3s total=30.7s rl_sample=3.0s rl_update=4.0s
+saved results/phase3_sat/grpo_s0.json

@@ -1,0 +1,23 @@
+env sat {} splits {'heldout': 1024, 'rl': 20000, 'sft': 20000} params 0.80M device cuda
+loaded base tiny-passk-tasks/checkpoints/sat/sat_pass15.pt {'vocab': 21, 'max_len': 69, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 69}
+rl 0 reward 0.158 task_reward 0.125 distinct_correct/group 0.91 all_correct_groups 0.00
+rl 25 reward 0.297 task_reward 0.273 distinct_correct/group 1.28 all_correct_groups 0.01
+rl 50 reward 0.334 task_reward 0.312 distinct_correct/group 1.16 all_correct_groups 0.03
+rl 75 reward 0.294 task_reward 0.277 distinct_correct/group 0.97 all_correct_groups 0.06
+rl 100 reward 0.320 task_reward 0.305 distinct_correct/group 0.97 all_correct_groups 0.06
+rl 125 reward 0.420 task_reward 0.402 distinct_correct/group 1.03 all_correct_groups 0.08
+rl 150 reward 0.344 task_reward 0.324 distinct_correct/group 1.09 all_correct_groups 0.11
+rl 175 reward 0.268 task_reward 0.258 distinct_correct/group 0.84 all_correct_groups 0.10
+rl 200 reward 0.402 task_reward 0.383 distinct_correct/group 1.25 all_correct_groups 0.10
+rl 225 reward 0.272 task_reward 0.258 distinct_correct/group 0.94 all_correct_groups 0.07
+rl 250 reward 0.329 task_reward 0.316 distinct_correct/group 0.91 all_correct_groups 0.12
+rl 275 reward 0.371 task_reward 0.359 distinct_correct/group 1.00 all_correct_groups 0.10
+rl 300 reward 0.355 task_reward 0.340 distinct_correct/group 1.03 all_correct_groups 0.11
+rl 325 reward 0.226 task_reward 0.215 distinct_correct/group 0.81 all_correct_groups 0.13
+rl 350 reward 0.204 task_reward 0.191 distinct_correct/group 0.75 all_correct_groups 0.11
+rl 375 reward 0.372 task_reward 0.348 distinct_correct/group 1.09 all_correct_groups 0.10
+rl 399 reward 0.310 task_reward 0.293 distinct_correct/group 1.00 all_correct_groups 0.11
+[rl] heldout: p@1=0.298 p@2=0.392 p@4=0.485 p@8=0.573 p@16=0.650 p@32=0.720 p@64=0.787 p@128=0.847 p@256=0.899 p@512=0.940 | distinct=3.90 coverage=0.236 KL(U||P)=5.385 eff_sols=2.44 exact_p@1=0.297
+[rl] rl: p@1=0.357 p@2=0.456 p@4=0.546 p@8=0.623 p@16=0.688 p@32=0.746 p@64=0.800 p@128=0.851 p@256=0.895 p@512=0.932 | distinct=4.13 coverage=0.238 KL(U||P)=5.543 eff_sols=2.41 exact_p@1=0.357
+timing base_eval=0.4s rl=26.6s eval=23.2s total=50.2s rl_sample=9.4s rl_update=17.0s
+saved results/phase3_sat/novelty_s1.json
