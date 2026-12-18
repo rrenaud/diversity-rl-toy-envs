@@ -156,12 +156,12 @@ held-out pass@1 0.14–0.17; bonus weights are the graph-tuned ones, unchanged. 
 4. Running: the same methods across base quality (Latin 5 levels, queens 3, subset 2, graph 2) and
    bonuses at 2x / 4x weight plus a GRPO + KL-to-base reference (`--kl_base`).
 
-The bases the sweeps use are checked in under `checkpoints/tiny/<task>/` (shipped package bases) and
-`checkpoints/tiny/<task>_gpu/` (Latin and subset retrained on the GPU with 2M examples), each folder with
-the package's `summary.json` (model config, selection stats). The full `tiny-passk-tasks/` package
-(2.3 GB of SFT checkpoints and resume state) is gitignored; `envs/tiny_tasks/tasks.py` is a verbatim copy
-of its task code. Phase 3 result JSONs record the bases' original paths inside that package; the files
-are byte-identical copies. `scripts/check_tiny_bases.py` checks
+The bases the sweeps use are checked in under `checkpoints/tiny/<task>/passNN.pt` (NN ≈ held-out
+pass@1 in %), with one `summary.json` per task (model config, measured pass@1 / pass@16 / coverage, and
+how each base was trained: the package's own checkpoints, or Latin and subset bases resumed with 2M
+examples). The full `tiny-passk-tasks/` package (2.3 GB of SFT checkpoints and resume state) is
+gitignored; `envs/tiny_tasks/tasks.py` is a verbatim copy of its task code. Phase 3 result JSONs record
+the bases' original paths inside that package; the files are byte-identical. `scripts/check_tiny_bases.py` checks
 the ported envs against the package's own numbers; all 7 shipped bases match within noise.
 
 ## Caveats
@@ -194,11 +194,11 @@ scripts/sweep.py         method x RL-seed sweeps as a parallel process pool (CPU
 scripts/summarize_sweep.py  mean and SE over seeds, wins at 3 SE vs GRPO -> <sweep>/summary.md, .png
 scripts/parity.py        new code vs a saved legacy result, paired by problem
 scripts/bench.py         per-part timings (sampling, update, eval) on CPU or GPU
-scripts/phase3.sh        run a list of sweeps in one gpuq job ($SWEEPS); phase3_cpu.sh for CPU
+scripts/phase3.sh        run a list of sweeps ($SWEEPS) one after another; DEVICE=cuda (in a gpuq job) or cpu
 scripts/check_tiny_bases.py  ported tiny-task envs vs the package's own base numbers
 results/report/          partial-results page: build_data.py + template -> partial_results.html (render.sh)
 checkpoints/             graph bases base1.pt (strong), weak0.pt (weak) + cached base evals;
-                         tiny/<task>[_gpu]/ the tiny-task bases at several pass@1 levels
+                         tiny/<task>/passNN.pt the tiny-task bases at several pass@1 levels
 results/                 legacy run1*/run2 JSONs; one folder per sweep
 tests/                   vectorized bonuses == reference loops
 ```

@@ -33,7 +33,8 @@
    "distinct_given_solved": 2.569780853517878,
    "coverage": 0.11924104436486219,
    "median_solutions": 17.0,
-   "file": "sat_pass15.pt"
+   "file": "pass15.pt",
+   "origin": "tiny-passk-tasks shipped checkpoint (200k fixed training examples, CPU)"
   }
  ]
 }

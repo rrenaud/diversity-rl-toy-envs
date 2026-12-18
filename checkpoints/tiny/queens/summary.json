@@ -44,7 +44,8 @@
    "distinct_given_solved": 2.143979057591623,
    "coverage": 0.1622636781304891,
    "median_solutions": 10.0,
-   "file": "queens_pass15.pt"
+   "file": "pass15.pt",
+   "origin": "tiny-passk-tasks shipped checkpoint (200k fixed training examples, CPU)"
   },
   {
    "target": 0.25,
@@ -56,7 +57,8 @@
    "distinct_given_solved": 2.7603121516164992,
    "coverage": 0.2557651596984903,
    "median_solutions": 10.0,
-   "file": "queens_pass23.pt"
+   "file": "pass23.pt",
+   "origin": "tiny-passk-tasks shipped checkpoint (200k fixed training examples, CPU)"
   },
   {
    "target": 0.4,
@@ -68,7 +70,8 @@
    "distinct_given_solved": 3.5441624365482234,
    "coverage": 0.3635158378730615,
    "median_solutions": 10.0,
-   "file": "queens_pass41.pt"
+   "file": "pass41.pt",
+   "origin": "tiny-passk-tasks shipped checkpoint (200k fixed training examples, CPU)"
   }
  ]
 }
