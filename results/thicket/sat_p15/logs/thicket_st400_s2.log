@@ -1,0 +1,27 @@
+arm thicket env sat K 8 pool 2048 plan [(256, 50, 200), (256, 50, 201), (256, 50, 202), (256, 50, 203), (256, 50, 204), (256, 50, 205), (256, 50, 206), (256, 50, 207)]
+rl 0 reward 0.152 task_reward 0.152 distinct_correct/group 1.12 all_correct_groups 0.00
+rl 25 reward 0.332 task_reward 0.332 distinct_correct/group 1.22 all_correct_groups 0.01
+rl 49 reward 0.418 task_reward 0.418 distinct_correct/group 0.97 all_correct_groups 0.09
+rl 0 reward 0.094 task_reward 0.094 distinct_correct/group 0.75 all_correct_groups 0.00
+rl 25 reward 0.355 task_reward 0.355 distinct_correct/group 1.53 all_correct_groups 0.01
+rl 49 reward 0.258 task_reward 0.258 distinct_correct/group 0.75 all_correct_groups 0.07
+rl 0 reward 0.199 task_reward 0.199 distinct_correct/group 1.38 all_correct_groups 0.00
+rl 25 reward 0.312 task_reward 0.312 distinct_correct/group 1.22 all_correct_groups 0.01
+rl 49 reward 0.371 task_reward 0.371 distinct_correct/group 0.78 all_correct_groups 0.07
+rl 0 reward 0.129 task_reward 0.129 distinct_correct/group 0.97 all_correct_groups 0.00
+rl 25 reward 0.281 task_reward 0.281 distinct_correct/group 1.41 all_correct_groups 0.01
+rl 49 reward 0.320 task_reward 0.320 distinct_correct/group 0.69 all_correct_groups 0.06
+rl 0 reward 0.160 task_reward 0.160 distinct_correct/group 1.25 all_correct_groups 0.00
+rl 25 reward 0.402 task_reward 0.402 distinct_correct/group 1.69 all_correct_groups 0.01
+rl 49 reward 0.445 task_reward 0.445 distinct_correct/group 0.94 all_correct_groups 0.08
+rl 0 reward 0.129 task_reward 0.129 distinct_correct/group 1.00 all_correct_groups 0.00
+rl 25 reward 0.414 task_reward 0.414 distinct_correct/group 1.31 all_correct_groups 0.01
+rl 49 reward 0.328 task_reward 0.328 distinct_correct/group 0.94 all_correct_groups 0.06
+rl 0 reward 0.145 task_reward 0.145 distinct_correct/group 1.06 all_correct_groups 0.00
+rl 25 reward 0.391 task_reward 0.391 distinct_correct/group 1.84 all_correct_groups 0.01
+rl 49 reward 0.344 task_reward 0.344 distinct_correct/group 0.75 all_correct_groups 0.09
+rl 0 reward 0.145 task_reward 0.145 distinct_correct/group 1.09 all_correct_groups 0.00
+rl 25 reward 0.418 task_reward 0.418 distinct_correct/group 1.50 all_correct_groups 0.02
+rl 49 reward 0.395 task_reward 0.395 distinct_correct/group 0.84 all_correct_groups 0.09
+[thicket] vote=0.295 cov=0.932 distinct=3.728 solfrac=0.218 xpass1=0.277 eff_mem=2.197 eff_mix=4.063 jsd=0.613 pass1=0.278 rho=0.477 | train 32s eval 6s
+saved results/thicket/sat_p15/thicket_st400_s2.json

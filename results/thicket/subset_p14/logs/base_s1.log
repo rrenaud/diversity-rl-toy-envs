@@ -1,0 +1,3 @@
+arm base env subset K 8 pool 2048 plan []
+[base] vote=0.170 cov=0.998 distinct=9.057 solfrac=0.603 xpass1=0.143 eff_mem=13.256 eff_mix=13.256 jsd=0.000 pass1=0.142 rho=0.305 | train 0s eval 2s
+saved results/thicket/subset_p14/base_s1.json

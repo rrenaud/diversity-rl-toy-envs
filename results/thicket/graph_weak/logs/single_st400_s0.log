@@ -1,0 +1,20 @@
+arm single env graph_paths K 8 pool 576 plan [(576, 400, 0)]
+rl 0 reward 0.160 task_reward 0.160 distinct_correct/group 0.41 all_correct_groups 0.00
+rl 25 reward 0.461 task_reward 0.461 distinct_correct/group 0.91 all_correct_groups 0.08
+rl 50 reward 0.562 task_reward 0.562 distinct_correct/group 1.19 all_correct_groups 0.18
+rl 75 reward 0.602 task_reward 0.602 distinct_correct/group 1.12 all_correct_groups 0.27
+rl 100 reward 0.613 task_reward 0.613 distinct_correct/group 1.00 all_correct_groups 0.35
+rl 125 reward 0.676 task_reward 0.676 distinct_correct/group 1.09 all_correct_groups 0.40
+rl 150 reward 0.770 task_reward 0.770 distinct_correct/group 1.25 all_correct_groups 0.44
+rl 175 reward 0.715 task_reward 0.715 distinct_correct/group 1.09 all_correct_groups 0.48
+rl 200 reward 0.738 task_reward 0.738 distinct_correct/group 1.03 all_correct_groups 0.54
+rl 225 reward 0.754 task_reward 0.754 distinct_correct/group 1.19 all_correct_groups 0.55
+rl 250 reward 0.750 task_reward 0.750 distinct_correct/group 0.97 all_correct_groups 0.60
+rl 275 reward 0.738 task_reward 0.738 distinct_correct/group 0.97 all_correct_groups 0.56
+rl 300 reward 0.809 task_reward 0.809 distinct_correct/group 1.06 all_correct_groups 0.58
+rl 325 reward 0.738 task_reward 0.738 distinct_correct/group 0.97 all_correct_groups 0.58
+rl 350 reward 0.898 task_reward 0.898 distinct_correct/group 1.09 all_correct_groups 0.60
+rl 375 reward 0.805 task_reward 0.805 distinct_correct/group 1.09 all_correct_groups 0.66
+rl 399 reward 0.879 task_reward 0.879 distinct_correct/group 1.06 all_correct_groups 0.65
+[single] vote=0.677 cov=0.855 distinct=1.305 solfrac=0.669 xpass1=0.618 eff_mem=1.197 eff_mix=1.197 jsd=-0.000 pass1=0.618 rho=0.976 | train 23s eval 2s
+saved results/thicket/graph_weak/single_st400_s0.json

@@ -1,0 +1,27 @@
+arm thicket env graph_paths K 8 pool 576 plan [(72, 50, 400), (72, 50, 401), (72, 50, 402), (72, 50, 403), (72, 50, 404), (72, 50, 405), (72, 50, 406), (72, 50, 407)]
+rl 0 reward 0.246 task_reward 0.246 distinct_correct/group 0.59 all_correct_groups 0.03
+rl 25 reward 0.609 task_reward 0.609 distinct_correct/group 1.09 all_correct_groups 0.23
+rl 49 reward 0.785 task_reward 0.785 distinct_correct/group 1.09 all_correct_groups 0.45
+rl 0 reward 0.156 task_reward 0.156 distinct_correct/group 0.47 all_correct_groups 0.00
+rl 25 reward 0.629 task_reward 0.629 distinct_correct/group 1.34 all_correct_groups 0.21
+rl 49 reward 0.605 task_reward 0.605 distinct_correct/group 0.94 all_correct_groups 0.36
+rl 0 reward 0.238 task_reward 0.238 distinct_correct/group 0.59 all_correct_groups 0.12
+rl 25 reward 0.371 task_reward 0.371 distinct_correct/group 0.75 all_correct_groups 0.18
+rl 49 reward 0.652 task_reward 0.652 distinct_correct/group 0.97 all_correct_groups 0.35
+rl 0 reward 0.176 task_reward 0.176 distinct_correct/group 0.59 all_correct_groups 0.00
+rl 25 reward 0.547 task_reward 0.547 distinct_correct/group 0.94 all_correct_groups 0.22
+rl 49 reward 0.652 task_reward 0.652 distinct_correct/group 0.91 all_correct_groups 0.44
+rl 0 reward 0.164 task_reward 0.164 distinct_correct/group 0.38 all_correct_groups 0.00
+rl 25 reward 0.445 task_reward 0.445 distinct_correct/group 0.69 all_correct_groups 0.16
+rl 49 reward 0.656 task_reward 0.656 distinct_correct/group 1.03 all_correct_groups 0.36
+rl 0 reward 0.227 task_reward 0.227 distinct_correct/group 0.75 all_correct_groups 0.03
+rl 25 reward 0.531 task_reward 0.531 distinct_correct/group 1.00 all_correct_groups 0.21
+rl 49 reward 0.660 task_reward 0.660 distinct_correct/group 1.00 all_correct_groups 0.40
+rl 0 reward 0.176 task_reward 0.176 distinct_correct/group 0.62 all_correct_groups 0.03
+rl 25 reward 0.551 task_reward 0.551 distinct_correct/group 1.16 all_correct_groups 0.18
+rl 49 reward 0.621 task_reward 0.621 distinct_correct/group 0.97 all_correct_groups 0.41
+rl 0 reward 0.285 task_reward 0.285 distinct_correct/group 0.59 all_correct_groups 0.16
+rl 25 reward 0.469 task_reward 0.469 distinct_correct/group 0.94 all_correct_groups 0.17
+rl 49 reward 0.621 task_reward 0.621 distinct_correct/group 0.97 all_correct_groups 0.36
+[thicket] vote=0.576 cov=0.873 distinct=1.705 solfrac=0.767 xpass1=0.334 eff_mem=1.431 eff_mix=1.668 jsd=0.105 pass1=0.334 rho=0.638 | train 22s eval 2s
+saved results/thicket/graph_weak/thicket_st400_s4.json

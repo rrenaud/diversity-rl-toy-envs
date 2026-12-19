@@ -1,0 +1,3 @@
+arm base env queens K 8 pool 1432 plan []
+[base] vote=0.367 cov=0.978 distinct=5.147 solfrac=0.499 xpass1=0.150 eff_mem=5.897 eff_mix=5.897 jsd=0.000 pass1=0.148 rho=0.752 | train 0s eval 2s
+saved results/thicket/queens_p15/base_s2.json

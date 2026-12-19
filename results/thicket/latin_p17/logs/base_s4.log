@@ -1,0 +1,3 @@
+arm base env latin K 8 pool 2048 plan []
+[base] vote=0.499 cov=0.990 distinct=5.380 solfrac=0.758 xpass1=0.161 eff_mem=5.602 eff_mix=5.602 jsd=-0.000 pass1=0.163 rho=0.639 | train 0s eval 2s
+saved results/thicket/latin_p17/base_s4.json

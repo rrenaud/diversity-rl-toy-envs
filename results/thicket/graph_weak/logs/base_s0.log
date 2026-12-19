@@ -1,0 +1,3 @@
+arm base env graph_paths K 8 pool 576 plan []
+[base] vote=0.251 cov=0.583 distinct=1.180 solfrac=0.475 xpass1=0.191 eff_mem=1.516 eff_mix=1.516 jsd=0.000 pass1=0.190 rho=0.949 | train 0s eval 2s
+saved results/thicket/graph_weak/base_s0.json

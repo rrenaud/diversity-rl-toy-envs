@@ -1,0 +1,20 @@
+arm single env subset K 8 pool 2048 plan [(2048, 400, 4)]
+rl 0 reward 0.141 task_reward 0.141 distinct_correct/group 1.06 all_correct_groups 0.00
+rl 25 reward 0.164 task_reward 0.164 distinct_correct/group 1.19 all_correct_groups 0.00
+rl 50 reward 0.168 task_reward 0.168 distinct_correct/group 1.25 all_correct_groups 0.00
+rl 75 reward 0.184 task_reward 0.184 distinct_correct/group 1.31 all_correct_groups 0.00
+rl 100 reward 0.133 task_reward 0.133 distinct_correct/group 0.75 all_correct_groups 0.00
+rl 125 reward 0.180 task_reward 0.180 distinct_correct/group 1.09 all_correct_groups 0.00
+rl 150 reward 0.168 task_reward 0.168 distinct_correct/group 1.03 all_correct_groups 0.00
+rl 175 reward 0.156 task_reward 0.156 distinct_correct/group 1.00 all_correct_groups 0.00
+rl 200 reward 0.195 task_reward 0.195 distinct_correct/group 1.31 all_correct_groups 0.00
+rl 225 reward 0.152 task_reward 0.152 distinct_correct/group 1.06 all_correct_groups 0.00
+rl 250 reward 0.238 task_reward 0.238 distinct_correct/group 1.19 all_correct_groups 0.01
+rl 275 reward 0.223 task_reward 0.223 distinct_correct/group 1.19 all_correct_groups 0.00
+rl 300 reward 0.125 task_reward 0.125 distinct_correct/group 0.62 all_correct_groups 0.00
+rl 325 reward 0.188 task_reward 0.188 distinct_correct/group 1.00 all_correct_groups 0.00
+rl 350 reward 0.105 task_reward 0.105 distinct_correct/group 0.59 all_correct_groups 0.00
+rl 375 reward 0.129 task_reward 0.129 distinct_correct/group 0.84 all_correct_groups 0.01
+rl 399 reward 0.215 task_reward 0.215 distinct_correct/group 0.97 all_correct_groups 0.01
+[single] vote=0.161 cov=0.950 distinct=3.272 solfrac=0.229 xpass1=0.148 eff_mem=3.550 eff_mix=3.550 jsd=-0.000 pass1=0.149 rho=0.781 | train 27s eval 2s
+saved results/thicket/subset_p14/single_st400_s4.json

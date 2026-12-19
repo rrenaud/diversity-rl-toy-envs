@@ -1,0 +1,27 @@
+arm clones env queens K 8 pool 1432 plan [(179, 50, 0), (179, 50, 1), (179, 50, 2), (179, 50, 3), (179, 50, 4), (179, 50, 5), (179, 50, 6), (179, 50, 7)]
+rl 0 reward 0.137 task_reward 0.137 distinct_correct/group 0.94 all_correct_groups 0.00
+rl 25 reward 0.340 task_reward 0.340 distinct_correct/group 1.00 all_correct_groups 0.03
+rl 49 reward 0.391 task_reward 0.391 distinct_correct/group 0.69 all_correct_groups 0.12
+rl 0 reward 0.152 task_reward 0.152 distinct_correct/group 0.97 all_correct_groups 0.00
+rl 25 reward 0.371 task_reward 0.371 distinct_correct/group 1.06 all_correct_groups 0.04
+rl 49 reward 0.500 task_reward 0.500 distinct_correct/group 0.91 all_correct_groups 0.13
+rl 0 reward 0.109 task_reward 0.109 distinct_correct/group 0.78 all_correct_groups 0.00
+rl 25 reward 0.266 task_reward 0.266 distinct_correct/group 0.75 all_correct_groups 0.02
+rl 49 reward 0.449 task_reward 0.449 distinct_correct/group 0.81 all_correct_groups 0.10
+rl 0 reward 0.152 task_reward 0.152 distinct_correct/group 0.81 all_correct_groups 0.00
+rl 25 reward 0.367 task_reward 0.367 distinct_correct/group 1.19 all_correct_groups 0.03
+rl 49 reward 0.543 task_reward 0.543 distinct_correct/group 1.03 all_correct_groups 0.12
+rl 0 reward 0.105 task_reward 0.105 distinct_correct/group 0.75 all_correct_groups 0.00
+rl 25 reward 0.379 task_reward 0.379 distinct_correct/group 1.12 all_correct_groups 0.02
+rl 49 reward 0.336 task_reward 0.336 distinct_correct/group 0.69 all_correct_groups 0.13
+rl 0 reward 0.168 task_reward 0.168 distinct_correct/group 1.09 all_correct_groups 0.00
+rl 25 reward 0.469 task_reward 0.469 distinct_correct/group 1.44 all_correct_groups 0.02
+rl 49 reward 0.516 task_reward 0.516 distinct_correct/group 0.84 all_correct_groups 0.11
+rl 0 reward 0.113 task_reward 0.113 distinct_correct/group 0.69 all_correct_groups 0.00
+rl 25 reward 0.332 task_reward 0.332 distinct_correct/group 0.78 all_correct_groups 0.02
+rl 49 reward 0.371 task_reward 0.371 distinct_correct/group 0.94 all_correct_groups 0.10
+rl 0 reward 0.141 task_reward 0.141 distinct_correct/group 0.72 all_correct_groups 0.00
+rl 25 reward 0.367 task_reward 0.367 distinct_correct/group 1.31 all_correct_groups 0.03
+rl 49 reward 0.559 task_reward 0.559 distinct_correct/group 0.97 all_correct_groups 0.10
+[clones] vote=0.375 cov=0.917 distinct=3.135 solfrac=0.310 xpass1=0.162 eff_mem=2.152 eff_mix=4.409 jsd=0.752 pass1=0.161 rho=0.331 | train 19s eval 2s
+saved results/thicket/queens_p15/clones_st400_s0.json

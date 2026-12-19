@@ -1,0 +1,3 @@
+arm base env sat K 8 pool 2048 plan []
+[base] vote=0.232 cov=0.998 distinct=9.748 solfrac=0.560 xpass1=0.143 eff_mem=14.057 eff_mix=14.057 jsd=0.000 pass1=0.140 rho=0.467 | train 0s eval 3s
+saved results/thicket/sat_p15/base_s0.json
