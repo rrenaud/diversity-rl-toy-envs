@@ -56,19 +56,19 @@ def main():
     print("paired differences (same seed), mean ± SE; * = |mean| > 2 SE")
     for e in envs:
         for st in budgets:
-            for other in ("single", "clones"):
-                t, o = D.get((e, "thicket", st), {}), D.get((e, other, st), {})
+            for other, ost in (("single", st), ("single", st // 8), ("clones", st)):
+                t, o = D.get((e, "thicket", st), {}), D.get((e, other, ost), {})
                 seeds = sorted(set(t) & set(o))
                 if len(seeds) < 2:
                     continue
-                row = {"env": e, "steps": st, "vs": other, "n": len(seeds)}
+                row = {"env": e, "steps": st, "vs": f"{other}_st{ost}", "n": len(seeds)}
                 cells = []
                 for k in ("vote", "pass1", "cov", "distinct", "rho"):
                     m, s = ms([t[sd][k] - o[sd][k] for sd in seeds])
                     row[k] = [m, s]
                     cells.append(f"{k} {m:+.3f}±{s:.3f}{'*' if abs(m) > 2 * s else ' '}")
                 out["diffs"].append(row)
-                print(f"{e:12s} st{st:<5d} thicket-{other:7s} n={len(seeds)}  " + "  ".join(cells))
+                print(f"{e:12s} st{st:<5d} thicket-{other}@{ost:<5d} n={len(seeds)}  " + "  ".join(cells))
     if a.json:
         json.dump(out, open(a.json, "w"), indent=1)
 
