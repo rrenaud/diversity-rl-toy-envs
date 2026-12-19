@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diversity RL benchmarks</title>
+<meta name="claude:search" content="Benchmark tables and charts comparing diversity bonuses against GRPO for reinforcement learning with verifiable rewards on tiny transformers. Every task and base model is shown in turn, with pass@k, solution coverage and KL-to-uniform, with paired deltas and standard errors. A thickets section compares one policy against a majority vote of eight policies trained on disjoint data shards. A plain single-column research results page with plotly charts; also called a leaderboard or results report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111213);--ink:light-dark(#151515,#e8e8e6);--mute:light-dark(#5d5f63,#a2a4a8);
+--rule:light-dark(#dcdcdc,#2f3133);--soft:light-dark(#f4f4f3,#1b1c1e);
+--up:light-dark(#dbeafb,#16314d);--down:light-dark(#fbe3dc,#4a2219);--accent:light-dark(#c4302b,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:32px max(16px,4vw) 64px}
+h1{font-size:32px;line-height:1.1;font-weight:700;margin:0 0 8px}
+h2{font-size:21px;line-height:1.2;font-weight:700;margin:0 0 6px}
+h3{font-size:16px;margin:20px 0 4px}
+h3.task{font-size:18px;margin-top:28px}
+.basehd{font-size:14px;color:var(--mute);margin:14px 0 4px}
+section{border-top:1px solid var(--rule);padding-top:28px;margin-top:36px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{color:var(--mute);margin-bottom:4px}
+.asof{font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:16px 0 0;font-size:15px}
+nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);padding:6px 0}
+nav a:hover{border-color:var(--ink)}
+ul.find{padding-left:20px;margin:16px 0 0}
+ul.find li{margin-bottom:10px;max-width:70ch}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:14px 0 12px}
+.ctl label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 30px 8px 10px;min-height:44px}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:10em;hyphens:none}
+tr.lvl td{background:var(--soft)}
+td .se{color:var(--mute);font-size:12px;margin-left:3px}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--ink)}
+th.sortable:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+th.sortable.desc::after{content:" ▼";font-size:10px}
+th.sortable.asc::after{content:" ▲";font-size:10px}
+td.up{background:var(--up)}td.down{background:var(--down)}
+.key{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin:0 4px 0 10px}
+.plot{width:100%}
+.chipbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--rule);margin:24px calc(-1 * max(16px,4vw)) 0;padding:10px max(16px,4vw) 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:5px 10px;min-height:32px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chips button i{display:inline-block;width:16px;border-top:3px solid}
+.chips button.off{color:var(--mute);opacity:.45;text-decoration:line-through}
+.chips .cg{display:inline-flex;align-items:stretch}
+.chips .cg button+button{border-top-left-radius:0;border-bottom-left-radius:0;border-left:0}
+.chips .cg button:has(+button){border-top-right-radius:0;border-bottom-right-radius:0}
+.chips button.var{padding-inline:8px;font-variant-numeric:tabular-nums}
+.chips button.part{font-style:italic}
+.chips button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.chipctl{display:inline-flex;gap:6px;margin-left:auto}
+.chiphint{font-size:12px;color:var(--mute);margin:4px 0 0}
+@media(max-width:600px){.chiphint{display:none}.chips button{font-size:12px;padding:4px 8px}}
+.empty{padding:18px;background:var(--soft);border-radius:6px;color:var(--mute)}
+dl{margin:0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;max-width:70ch}
+#methods ul{padding-left:20px}#methods li{margin-bottom:6px;max-width:70ch}
+@media(max-width:600px){h1{font-size:28px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{display:none}.stack td:empty{display:none}}
+h3.kind{display:flex;align-items:center;gap:8px;margin:28px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+h3.kind::after{content:"";flex:1;border-top:1px solid var(--rule)}
+.datasets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.datasets>div{border:1px solid var(--rule);border-radius:8px;background:var(--soft);padding:10px 12px}
+.datasets dt{margin:0;font-weight:700;font-size:15px}
+.datasets dd{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.algos>div{--c:var(--rule);border-left:5px solid var(--c);padding:2px 0 2px 12px;margin-top:12px}
+.algos dt{margin:0}
+.algos dt::before{content:"";display:inline-block;width:16px;border-top:3px solid var(--c);vertical-align:middle;margin-right:8px}
+.metrics{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;align-items:baseline}
+.metrics dt{margin:0;font:600 13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--rule);border-radius:4px;padding:2px 8px}
+.metrics dd{margin:0}
+@media(max-width:600px){.metrics{grid-template-columns:1fr;gap:2px}.metrics dd{margin-bottom:10px}}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:0;padding:8px 14px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:4px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<section id="summary" style="border:0;margin:0;padding:0">
+<h1>Diversity RL benchmarks</h1>
+<p class="lede">Diversity bonuses vs plain GRPO for RL with verifiable rewards, on ~0.8M-parameter transformers and five puzzle tasks with fully enumerable solution sets. All metrics are held out: 400 problems × 512 samples.</p>
+<p class="asof" id="asof">Loading data…</p>
+<nav class="scroll"><a href="#leaderboard">Leaderboard</a><a href="#base-quality">Base quality</a><a href="#bonus-strength">Bonus strength</a><a href="#passk">pass@k curve</a><a href="#thickets">Thickets</a><a href="#methods">Methods &amp; metrics</a></nav>
+<ul class="find" id="findings"></ul>
+</section>
+
+<div class="chipbar"><div id="chips" class="chips" role="group" aria-label="Show or hide methods in every chart and table"></div><p class="chiphint">Click a method’s name to show or hide all its variants, or a single ×2 / ×4 / β variant on its own; double-click to show only it (with GRPO). Fake reward and grad-distance weight start hidden.</p></div>
+
+<section id="leaderboard">
+<h2>Leaderboard</h2>
+<p class="note">Base model and GRPO rows show levels. Every other row shows the change vs GRPO, paired by RL seed, as mean ± SE over seeds. pass@k is in percentage points. Click a column header to sort that table by impact on that metric (again to reverse). Shaded cells have |Δ| ≥ 3 SE: <span class="key" style="background:var(--up);margin-left:2px"></span>better <span class="key" style="background:var(--down)"></span>worse (lower KL counts as better).</p>
+<div id="lb-host"></div>
+</section>
+
+<section id="base-quality">
+<h2>Does the base model's quality change the picture?</h2>
+<p class="note">One chart per task trained from several base models: x is the base model's held-out pass@1, each line one method (mean over seeds, error bars ± SE). The dashed line is the base model itself.</p>
+<div class="ctl"><label for="bq-metric">Metric<select id="bq-metric"></select></label></div>
+<div id="bq-plots"></div>
+</section>
+
+<section id="bonus-strength">
+<h2>Bonus strength</h2>
+<p class="note">Change vs GRPO (paired by seed, same base) as the bonus weight is multiplied by 1, 2 and 4. GRPO + KL to base is plotted against its KL coefficient instead.</p>
+<div class="ctl" id="bs-ctl"><label for="bs-metric">Metric<select id="bs-metric"><option value="coverage">Δ coverage</option><option value="p1">Δ pass@1 (pts)</option></select></label></div>
+<div id="bs-plots"></div>
+</section>
+
+<section id="passk">
+<h2>Δ pass@k across k</h2>
+<p class="note">Change in pass@k vs GRPO (percentage points, paired by seed, ± SE), one chart per task and base model.</p>
+<div id="pk-host"></div>
+</section>
+
+<section id="thickets">
+<h2>Thickets: on four of five tasks, eight policies on split data out-vote one policy trained on all of it</h2>
+<p class="note">An analogue of <a href="https://arxiv.org/abs/2610.00991">Adapter Thickets</a>. <b>Single</b>: one policy trained with GRPO on all the training problems for the whole step budget. <b>Thicket</b>: K = 8 policies, each trained on its own disjoint eighth of the problems, combined by majority vote. <b>Clones</b>: K = 8 policies all trained on the same one-eighth shard with different RL seeds, also voting, so they test whether having 8 models is enough or whether the disjoint data matters. Steps (400 or 1600) are the total budget, so each thicket or clone member gets one eighth of it. Every arm uses the same number of rollouts and starts from the same SFT base. Each arm is evaluated with 128 samples per held-out problem (16 per member; single and base are sampled 128 times and split into 8 pseudo-members). Mean ± SE over 5 seeds; differences are paired by seed.</p>
+<ul class="find" id="tk-find">
+<li>On Latin squares, 10-queens, 3-SAT and subset sum, the single policy collapses onto a few solutions and its majority vote falls <b>below the base model</b> (Latin p17: base 0.48, single 0.18 at 400 steps and 0.17 at 1600). The thicket keeps vote near or above base (0.48 and 0.39) and coverage close to base. Thicket minus single on vote is +0.06 to +0.30 on every task except graph paths.</li>
+<li>More training makes single worse: its vote drops from 0.235 to 0.117 on 3-SAT and from 0.164 to 0.121 on subset sum between 400 and 1600 steps, and its coverage falls on every task except graph paths.</li>
+<li>Graph paths is the exception: single wins on vote (0.70 vs 0.55 at 400 steps, 0.77 vs 0.65 at 1600) and on pass@1.</li>
+<li>Disjoint data helps a little beyond just having 8 models: the thicket beats clones on vote on Latin (+0.03 to +0.07), queens (+0.02) and graph paths (+0.06 and +0.14), with no difference beyond noise on 3-SAT and subset sum. Error correlation ρ is lower for the thicket on every task; pass@1 is the same.</li>
+<li>The thicket's mixture covers far more distinct solutions than any one member: its effective number of solutions is several times a member's.</li>
+</ul>
+<div class="ctl">
+<label for="tk-metric">Metric<select id="tk-metric"></select></label>
+<div><div class="note" style="font-size:13px;margin-bottom:3px">Total steps</div><div class="seg" id="tk-steps" role="group" aria-label="Total training steps"><button type="button" data-s="400" aria-pressed="true">400</button><button type="button" data-s="1600" aria-pressed="false">1600</button></div></div>
+</div>
+<div class="legend" id="tk-legend"></div>
+<div id="tk-plot" class="plot"></div>
+<h3>Effective solutions: members vs the mixture</h3>
+<p class="note">Effective number of solutions per problem (exp of the entropy over valid solutions, exact), for one member on its own (solid bar) and for the equal mixture of all eight (faded bar behind it). Colors as above. Single and base are one model, so the two are equal.</p>
+<div id="tk-eff" class="plot"></div>
+<h3>Paired differences</h3>
+<p class="note">Thicket minus single, and thicket minus clones, paired by seed (mean ± SE over 5 seeds). Shaded cells have |Δ| ≥ 3 SE: <span class="key" style="background:var(--up);margin-left:2px"></span>thicket better <span class="key" style="background:var(--down)"></span>thicket worse (lower ρ counts as better).</p>
+<div id="tk-diffs"></div>
+<h3>Thicket metrics</h3>
+<dl class="metrics">
+<dt>vote</dt><dd>Majority-vote accuracy: the share of problems where the most common output among all 128 samples is correct (ties split evenly).</dd>
+<dt>pass@1</dt><dd>Mean single-sample accuracy over all 128 samples.</dd>
+<dt>coverage</dt><dd>Share of problems where at least one of the 128 samples is correct (unlike the leaderboard’s coverage, which counts solutions).</dd>
+<dt>distinct</dt><dd>Distinct correct solutions per problem among the 128 samples.</dd>
+<dt>ρ</dt><dd>Mean pairwise correlation, across problems, of members’ error rates. Lower means members fail on different problems, which is what voting needs. For single and base the members are 8 batches of samples from one model.</dd>
+<dt>eff_mem / eff_mix</dt><dd>Effective number of solutions, exp of the entropy of the model’s distribution over valid solutions (exact, by teacher forcing), for one member vs for the equal mixture of members.</dd>
+<dt>jsd</dt><dd>Jensen–Shannon divergence between members’ solution distributions: entropy of the mixture minus mean member entropy (0 for single and base).</dd>
+</dl>
+</section>
+
+<section id="methods">
+<h2>Methods, metrics and caveats</h2>
+<h3>Setup</h3>
+<p>Models are ~0.8M-parameter GPTs, SFT'd on uniformly random valid solutions, then trained with RL from that checkpoint. Base names pNN mean held-out pass@1 ≈ NN%; graph bases are "weak" and "strong".</p>
+<h3 class="kind">Datasets</h3>
+<dl class="datasets">
+<div><dt>Graph paths</dt><dd>Shortest-ish paths between two nodes of a random graph.</dd></div>
+<div><dt>3-SAT</dt><dd>8 variables, 20 clauses; any satisfying assignment counts.</dd></div>
+<div><dt>Subset sum</dt><dd>10 integers; any subset hitting the target.</dd></div>
+<div><dt>Latin square</dt><dd>5×5 with 8 givens.</dd></div>
+<div><dt>10-queens</dt><dd>10×10 board with 2 rows given.</dd></div>
+</dl>
+<h3 class="kind">Algorithms</h3>
+<p>All bonuses act only on correct rollouts.</p>
+<p class="note">Each bar and line key matches that method's color in every chart.</p>
+<dl class="algos">
+<div data-fam="grpo"><dt>GRPO</dt><dd>Reference: group-relative advantages on the verifiable reward.</dd></div>
+<div data-fam="novelty"><dt>Novelty</dt><dd>Bonus = 1 − mean task-specific overlap with the other correct rollouts in the group.</dd></div>
+<div data-fam="eigbase"><dt>LOO-Eigen (base states)</dt><dd>Leave-one-out log-det novelty of a rollout's embedding against the other correct ones; the embedding is frozen base-model hidden states.</dd></div>
+<div data-fam="eiggrad"><dt>LOO-Eigen (gradients)</dt><dd>The same leave-one-out log-det novelty, with head gradients as the embedding.</dd></div>
+<div data-fam="unlikely"><dt>Unlikeliness</dt><dd>Correct rollouts ranked by log p; the most likely one gets reward × (1 − β).</dd></div>
+<div data-fam="fake"><dt>Fake reward</dt><dd>In all-correct groups, advantage ∝ ‖g<sub>i</sub> − ḡ‖ of head gradients.</dd></div>
+<div data-fam="gdw"><dt>Grad-distance weight</dt><dd>Positive advantages scaled by the cosine distance of the rollout's head gradient to the leave-one-out mean.</dd></div>
+<div data-fam="kl"><dt>GRPO + KL to base</dt><dd>GRPO with a k3 per-token KL penalty to the base model.</dd></div>
+</dl>
+<h3 class="kind">Metrics</h3>
+<dl class="metrics">
+<dt>pass@k</dt><dd>Unbiased estimator from 512 samples per problem.</dd>
+<dt>Coverage</dt><dd>Share of all valid solutions that appear among the 512 samples (the solution sets are enumerable).</dd>
+<dt>KL(U‖P)</dt><dd>KL from the uniform distribution over valid solutions to the model's distribution renormalised on valid solutions, computed exactly by teacher forcing. Lower means more even.</dd>
+<dt>Distinct</dt><dd>Distinct correct solutions among the samples.</dd>
+<dt>Δ vs GRPO</dt><dd>Paired by RL seed (same task, base and seed index); mean over seeds ± standard error over seeds. With 3 seeds that SE has only 2 degrees of freedom, so treat 3 SE as a rough flag, not a test.</dd>
+</dl>
+<h3>Caveats</h3>
+<ul>
+<li>3 RL seeds per cell.</li>
+<li>Bonus weights were tuned on graph paths and reused on the other tasks.</li>
+<li>One GRPO seed on subset sum collapsed to pass@1 0.04, which inflates the SE of every subset-sum Δ.</li>
+<li>Soft Q is left out of every view: it has a single seed and, at its graph-paths setting, collapses to pass@1 0 on the other tasks.</li>
+</ul>
+</section>
+</main>
+<script src="https://cdn.plot.ly/plotly-basic-2.35.2.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
