@@ -1,0 +1,12 @@
+{
+ "prompt_len": 63,
+ "max_new": 25,
+ "counts": {
+  "sft": 200000,
+  "rl": 20000,
+  "heldout": 400
+ },
+ "vocab": 241,
+ "goal": "lethal",
+ "char": "Ironclad"
+}

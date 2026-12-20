@@ -8,3 +8,4 @@ wandb/
 *.egg-info/
 *.pyc
 tiny-passk-tasks/
+envs/sts_puzzles/data/lethal_v*/*.jsonl

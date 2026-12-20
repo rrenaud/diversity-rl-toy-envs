@@ -42,6 +42,49 @@ PHASE5_METHODS = {
     "kl0.05": "--kl_base 0.05", "kl0.2": "--kl_base 0.2",
 }
 
+GRAPH_LADDER = [3000, 6000, 12000, 24000]   # SFT steps; weak0.pt is 1500
+
+# StS2 lethal puzzles (envs/sts_puzzles/PLAN.md). Rungs = SFT steps of checkpoints/sts/lethal_s<N>.pt,
+# picked from the ladder for held-out pass@1 near 0.15 / 0.30 / 0.50.
+STS_DATA = "envs/sts_puzzles/data/lethal_v1"
+STS_RUNGS = {"lo": 750, "mid": 2000, "hi": 8000}   # held-out pass@1 0.155 / 0.294 / 0.489
+STS_COMMON = ("--env sts_puzzles --data " + STS_DATA +
+              " --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/sts/lethal_s{}.pt")
+
+# Baseline = GRPO + tuned KL-to-base (always). Grid per base; scripts/pick_kl.py picks one on the RL split and
+# writes <dir>/tuned_kl.json; the "*_onkl" sweeps then run each method with that KL on top.
+KL_GRID = {f"kl{v:g}": f"--kl_base {v:g}" for v in [0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.5, 1.0]}
+ONKL_METHODS = {**{k: v for k, v in PHASE1_METHODS.items() if k != "grpo"}, "gdw": "--grad_div 1.0"}
+
+
+def tuned_kl(out_dir):
+    p = os.path.join(ROOT, out_dir, "tuned_kl.json")
+    return json.load(open(p))["kl"] if os.path.exists(p) else None
+
+
+def onkl(common, out_dir, methods=ONKL_METHODS):
+    """Methods with the tuned KL of out_dir added; written to <out_dir>_kl (reference 'grpo' = the tuned KL runs)."""
+    kl = tuned_kl(out_dir)
+    flags = {k: (v + f" --kl_base {kl:g}" if kl is not None else v) for k, v in methods.items()}
+    return dict(common=common, methods=flags, seeds=[0, 1, 2], out=out_dir + "_kl", needs_kl=out_dir)
+
+
+# (name, common flags, out dir): every base the project has swept. The StS rungs use the sts_kl_/sts_onkl_ names too.
+TUNEDKL_BASES = (
+    [(t, f"--env {t} " + TINY_COMMON.format(b), f"results/phase3_{t}") for t, b in TINY_BASES.items()]
+    + [("graph", GRAPH_WEAK, "results/phase1_graph_weak"),
+       ("graph_strong", GRAPH_STRONG.replace("--n_eval 128 --max_eval_problems 300", "--n_eval 512 --max_eval_problems 400"),
+        "results/phase4/graph_strong")]
+    + [(f"{t}_{b}", f"--env {t} --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt {path}", f"results/phase4/{t}_{b}")
+       for t, b, path in [("latin", "p25", "checkpoints/tiny/latin/pass25.pt"), ("latin", "p40", "checkpoints/tiny/latin/pass40.pt"),
+                          ("latin", "p50", "checkpoints/tiny/latin/pass50.pt"), ("latin", "p60", "checkpoints/tiny/latin/pass60.pt"),
+                          ("subset", "p25", "checkpoints/tiny/subset/pass25.pt"), ("queens", "p23", "checkpoints/tiny/queens/pass23.pt"),
+                          ("queens", "p41", "checkpoints/tiny/queens/pass41.pt")]]
+    + [(f"graph_s{n}", GRAPH_WEAK.replace("--sft_steps 1500", f"--sft_steps {n}").replace("checkpoints/weak0.pt", f"checkpoints/graph/weak_s{n}.pt"),
+        f"results/phase6/graph_s{n}") for n in GRAPH_LADDER]
+    + [(f"sts_{r}", STS_COMMON.format(n), f"results/sts/lethal_{r}") for r, n in STS_RUNGS.items()]
+)
+
 SWEEPS = {
     # Phase 0 check: new code vs the saved single-seed legacy results (results/run1*.json)
     "parity_graph_strong": dict(common=GRAPH_STRONG, methods={"grpo": "", "novelty": "--novelty 0.5"},
@@ -71,6 +114,30 @@ SWEEPS = {
     **{f"phase5_{t}": dict(common=c, methods=PHASE5_METHODS, seeds=[0, 1, 2], out=o)
        for t, c, o in [(t, f"--env {t} " + TINY_COMMON.format(b), f"results/phase3_{t}") for t, b in TINY_BASES.items()]
        + [("graph", GRAPH_WEAK, "results/phase1_graph_weak")]},
+    # Phase 6: graph-paths base ladder on the weak-base task setup (min_dist 4, sft_frac 0.1): same env, longer SFT.
+    **{f"phase6_graph_s{n}": dict(common=GRAPH_WEAK.replace("--sft_steps 1500", f"--sft_steps {n}").replace("checkpoints/weak0.pt", f"checkpoints/graph/weak_s{n}.pt"),
+                                 methods={**PHASE1_METHODS, "gdw": "--grad_div 1.0"}, seeds=[0, 1, 2], out=f"results/phase6/graph_s{n}")
+       for n in GRAPH_LADDER},
+    # StS: Phase 3 methods on all rungs; Phase 5 weights + KL on the middle rung; novelty on minimal cores
+    # (aliases of one solution score 0) vs on raw play strings (= "novelty" in sts_p3), middle rung.
+    **{f"sts_p3_{r}": dict(common=STS_COMMON.format(n), methods=PHASE3_METHODS, seeds=[0, 1, 2], out=f"results/sts/lethal_{r}")
+       for r, n in STS_RUNGS.items()},
+    "sts_p5": dict(common=STS_COMMON.format(STS_RUNGS["mid"]), methods=PHASE5_METHODS, seeds=[0, 1, 2],
+                   out="results/sts/lethal_mid"),
+    "sts_alias": dict(common=STS_COMMON.format(STS_RUNGS["mid"]),
+                      methods={"novelty_core": "--novelty 0.5 --distance core"}, seeds=[0, 1, 2], out="results/sts/lethal_mid"),
+    **{f"sts_kl_{r}": dict(common=STS_COMMON.format(n), methods=KL_GRID, seeds=[0, 1, 2], out=f"results/sts/lethal_{r}")
+       for r, n in STS_RUNGS.items()},
+    **{f"sts_onkl_{r}": onkl(STS_COMMON.format(n), f"results/sts/lethal_{r}") for r, n in STS_RUNGS.items()},
+    # bonus weights 2x / 4x on top of the tuned KL (KL already holds the policy near the base)
+    "sts_onkl_x_mid": onkl(STS_COMMON.format(STS_RUNGS["mid"]), "results/sts/lethal_mid",
+                           {k: v for k, v in PHASE5_METHODS.items() if not k.startswith("kl")}),
+    # Tuned-KL baseline for every base in the project (TUNEDKL_BASES): kl_<name> grid, then onkl_<name>
+    **{f"kl_{n}": dict(common=c, methods=KL_GRID, seeds=[0, 1, 2], out=o) for n, c, o in TUNEDKL_BASES},
+    **{f"onkl_{n}": onkl(c, o) for n, c, o in TUNEDKL_BASES},
+    "sts_softq_scale": dict(common=STS_COMMON.format(STS_RUNGS["mid"]),
+                            methods={f"softq_r{q}": f"--algo q --soft_q --q_reward {q}.0" for q in (1, 3, 6)},
+                            seeds=[0], out="results/sts/lethal_mid"),
     "phase3_graph_softq": dict(common=GRAPH_WEAK, methods={"softq": PHASE3_METHODS["softq"]}, seeds=[0, 1, 2],
                                out="results/phase1_graph_weak"),
 }
@@ -87,6 +154,8 @@ def main():
     p.add_argument("--dry_run", action="store_true")
     a = p.parse_args()
     sw = SWEEPS[a.sweep]
+    if sw.get("needs_kl") and tuned_kl(sw["needs_kl"]) is None:
+        sys.exit(f"{a.sweep}: no tuned KL yet; run scripts/pick_kl.py {sw['needs_kl']} first")
     out_dir = os.path.join(ROOT, sw["out"]); os.makedirs(os.path.join(out_dir, "logs"), exist_ok=True)
     seeds = [int(s) for s in a.seeds.split(",")] if a.seeds else sw["seeds"]
     methods = {k: v for k, v in sw["methods"].items() if not a.only or k in a.only.split(",")}

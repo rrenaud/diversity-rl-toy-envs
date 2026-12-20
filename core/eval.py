@@ -105,6 +105,7 @@ def eval_split(model, env, problems, n, chunk_tokens=1 << 18):
     """Sample n per problem; return per-problem lists (JSON-ready). Sequences are sampled in chunks of at most
     chunk_tokens prompt+generation tokens (the KV cache is ~3 KB/token at d=128, L=3: 256k tokens ~ 0.8 GB, so several runs share a 24 GB GPU)."""
     correct, distinct, coverage = [], [], []
+    extra = {}   # optional env.sample_metrics(problem, gens) -> {name: per-problem float}
     exact, sols = exact_metrics(model, env, problems)
     seq_len = max(len(env.prompt(q)) for q in problems) + env.max_new
     per_chunk = max(1, chunk_tokens // (n * seq_len))
@@ -120,7 +121,11 @@ def eval_split(model, env, problems, n, chunk_tokens=1 << 18):
             distinct.append(len(ok))
             S = set(sols[i + j])
             coverage.append(len(ok & S) / len(S) if S else float("nan"))
-    return {"correct": correct, "distinct": distinct, "coverage": coverage, **exact}
+            if hasattr(env, "sample_metrics"):
+                for k, v in env.sample_metrics(q, [gl[j * n + k] for k in range(n)]).items():
+                    extra.setdefault(k, []).append(v)
+    return {"correct": correct, "distinct": distinct, "coverage": coverage, **exact, **extra,
+            "extra_keys": sorted(extra)}
 
 
 def summarize_split(d, n, ks):
@@ -130,4 +135,5 @@ def summarize_split(d, n, ks):
             "coverage": float(np.nanmean(d["coverage"])),
             "kl_uniform": float(np.nanmean(d["kl_uniform"])),
             "eff_solutions": float(np.mean(d["eff_solutions"])),
-            "exact_pass1": float(np.mean(np.exp(d["logp_valid"])))}
+            "exact_pass1": float(np.mean(np.exp(d["logp_valid"]))),
+            **{k: float(np.nanmean(d[k])) if np.isfinite(d[k]).any() else float("nan") for k in d.get("extra_keys", [])}}

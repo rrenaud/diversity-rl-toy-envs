@@ -34,6 +34,8 @@ def metrics(d, n, mask):
     out["coverage"] = np.nanmean(d["coverage"])
     out["KL(U||P)"] = np.nanmean(d["kl_uniform"])
     out["eff. sols"] = np.mean(d["eff_solutions"])
+    for k in d.get("extra_keys", []):   # env-specific (e.g. StS: cov_seq, cov_multiset, pad_rate, ...)
+        out[k] = np.nanmean(d[k]) if np.isfinite(d[k]).any() else np.nan
     return out
 
 
@@ -109,6 +111,8 @@ def main():
     # figure: held-out deltas vs reference, +-2 SE over seeds
     split = "heldout" if "heldout" in fig_rows else next(iter(fig_rows))
     panels = [c for c in ["pass@1", f"pass@{n}", "distinct|acc", "coverage", "KL(U||P)"] if c in fig_rows[split]]
+    if not panels:   # only the reference so far: nothing to plot
+        return
     INK, INK2, GRID, AXIS, BLUE = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#257de0"
     fig, axes = plt.subplots(1, len(panels), figsize=(3.2 * len(panels), 0.45 * len(names) + 1.6), sharey=True)
     for ax, c in zip(np.atleast_1d(axes), panels):

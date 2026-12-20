@@ -37,6 +37,8 @@ def parse():
     p.add_argument("--sft_steps", type=int, default=3000)
     p.add_argument("--sft_lr", type=float, default=1e-3)
     p.add_argument("--base_ckpt", default="")
+    p.add_argument("--sft_save_at", default="", help="comma-separated SFT steps: also save <base_ckpt stem>_s<step>.pt")
+    p.add_argument("--sft_log_every", type=int, default=500)
     # RL
     p.add_argument("--rl_steps", type=int, default=400)
     p.add_argument("--rl_lr", type=float, default=1e-4)
@@ -86,10 +88,18 @@ def seed_all(s):
     torch.manual_seed(s); random.seed(s); np.random.seed(s)
 
 
-def sft(model, env, args, rng):
+def save_base(model, args, env_cfg, path, steps):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    torch.save({"model": model.state_dict(), "model_cfg": model.cfg, "env": args.env,
+                "env_cfg": env_cfg, "seed": args.seed, "sft_steps": steps}, path)
+
+
+def sft(model, env, args, rng, env_cfg=None):
     opt = torch.optim.AdamW(model.parameters(), lr=args.sft_lr, weight_decay=0.01)
     P = env.prompt_len
     t0 = time.time()
+    save_at = {int(s) for s in args.sft_save_at.split(",") if s}
+    prog = os.environ.get("CW_JOB_PROGRESS")
     for step in range(args.sft_steps):
         model.train()
         seqs = [env.sft_sequence(rng) for _ in range(args.sft_bs)]
@@ -98,8 +108,14 @@ def sft(model, env, args, rng):
         logits = model(x[:, :-1])[:, P - 1:]
         loss = F.cross_entropy(logits.reshape(-1, env.vocab), x[:, P:].reshape(-1), ignore_index=env.PAD)
         opt.zero_grad(); loss.backward(); opt.step()
-        if step % 500 == 0 or step == args.sft_steps - 1:
+        if step % args.sft_log_every == 0 or step == args.sft_steps - 1:
             print(f"sft {step} loss {loss.item():.3f} ({time.time() - t0:.0f}s)", flush=True)
+            if prog:
+                with open(prog, "a") as f:
+                    f.write(json.dumps({"t": time.time(), "step": step + 1, "total": args.sft_steps,
+                                        "msg": f"sft loss {loss.item():.3f}"}) + "\n")
+        if step + 1 in save_at and args.base_ckpt:
+            save_base(model, args, env_cfg, args.base_ckpt.replace(".pt", f"_s{step + 1}.pt"), step + 1)
 
 
 def full_eval(model, env, args, tag):
@@ -111,7 +127,8 @@ def full_eval(model, env, args, tag):
         out[split] = {**d, "passk": s["passk"], "summary": s}   # per-problem lists + means
         print(f"[{tag}] {split}: " + " ".join(f"p@{k}={v:.3f}" for k, v in s["passk"].items())
               + f" | distinct={s['distinct']:.2f} coverage={s['coverage']:.3f} KL(U||P)={s['kl_uniform']:.3f}"
-              + f" eff_sols={s['eff_solutions']:.2f} exact_p@1={s['exact_pass1']:.3f}", flush=True)
+              + f" eff_sols={s['eff_solutions']:.2f} exact_p@1={s['exact_pass1']:.3f}"
+              + "".join(f" {k}={s[k]:.3f}" for k in d.get("extra_keys", [])), flush=True)
     return out
 
 
@@ -301,11 +318,9 @@ def main():
     if loaded:
         print("loaded base", args.base_ckpt, model.cfg, flush=True)
     else:
-        sft(model, env, args, random.Random(args.seed))
+        sft(model, env, args, random.Random(args.seed), env_cfg)
         if args.base_ckpt:
-            os.makedirs(os.path.dirname(args.base_ckpt) or ".", exist_ok=True)
-            torch.save({"model": model.state_dict(), "model_cfg": model.cfg, "env": args.env,
-                        "env_cfg": env_cfg, "seed": args.seed, "sft_steps": args.sft_steps}, args.base_ckpt)
+            save_base(model, args, env_cfg, args.base_ckpt, args.sft_steps)
     results = {"args": vars(args), "env_cfg": env_cfg, "ks": [k for k in KS if k <= args.n_eval]}
     t0 = time.time()
     results["base"] = base_eval_cached(model, env, args)

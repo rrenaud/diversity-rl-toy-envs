@@ -78,4 +78,7 @@ def make_env(name, seed, **cfg):
     if name in ("sat", "subset", "latin", "queens"):
         from envs.tiny_tasks.env import TinyTask
         return TinyTask(name, seed=seed, **cfg)
+    if name == "sts_puzzles":
+        from envs.sts_puzzles.env import StsPuzzles
+        return StsPuzzles(seed=seed, **cfg)
     raise ValueError(f"unknown env {name}")
