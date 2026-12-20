@@ -22,6 +22,10 @@ h2{font-size:21px;line-height:1.2;font-weight:700;margin:0 0 6px}
 h3{font-size:16px;margin:20px 0 4px}
 h3.task{font-size:18px;margin-top:28px}
 .basehd{font-size:14px;color:var(--mute);margin:14px 0 4px}
+.basehd .corehd{color:var(--ink)}
+details.backup{margin-top:28px;border-top:1px dashed var(--rule);padding-top:8px}
+details.backup>summary{cursor:pointer;font-size:16px;font-weight:600;padding:10px 0;min-height:44px;box-sizing:border-box}
+tr.suite td{font-weight:600;color:var(--mute);font-size:13px;padding-top:12px}
 section{border-top:1px solid var(--rule);padding-top:28px;margin-top:36px}
 p{margin:0 0 12px;max-width:70ch}
 .lede{color:var(--mute);margin-bottom:4px}
@@ -100,6 +104,7 @@ h3.kind::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <p class="asof" id="asof">Loading data…</p>
 <nav class="scroll"><a href="#frontier">Matched pass@1</a><a href="#leaderboard">Leaderboard</a><a href="#base-quality">Base quality</a><a href="#bonus-strength">Bonus strength</a><a href="#passk">pass@k curve</a><a href="#thickets">Thickets</a><a href="#methods">Methods &amp; metrics</a></nav>
 <ul class="find" id="findings-tkl">
+<li><b>Core suite: 10-queens p23, graph paths sft24000, StS2 lethal sft2000 and Latin p60.</b> One base each from four task families. Each separates the methods on held-out coverage with 2 seeds (method F ≈ 25–34, 14–17 of 21 method pairs apart at 3 SE), and all four cost about 50 GPU-minutes for a decisive comparison of 7 arms. The other 16 bases form a backup set, collapsed below each section: 3-SAT, subset sum and the weaker Latin bases need 30–240 seeds to separate the same methods. Each section lists the core bases first. Source: <code>scripts/env_value.py</code>.</li>
 <li><b>Against GRPO + tuned KL, the bonuses win clearly on graph paths and 10-queens and modestly on the stronger Latin bases.</b> On graph paths (every base from 1,500 to 24,000 SFT steps), novelty, both LOO-Eigens, unlikeliness and fake reward sit about 3–10 points of coverage above the KL frontier at the same pass@1. On 10-queens p41 four of them are about 9–11 points above it, and LOO-Eigen (gradients) is 15 points above it on queens p15. On Latin p40–p60 the gain is 1–3 points.</li>
 <li><b>On 3-SAT, subset sum, Latin p17 and the StS2 lethal puzzles, the bonuses land on the KL frontier:</b> whatever diversity they add, a stronger KL buys at the same pass@1. The big 3-SAT wins against plain GRPO (which collapses coverage from 0.90 to 0.09) disappear once the baseline has KL.</li>
 <li>The bonuses matter most where KL can't help. On graph paths and 10-queens p23, every KL coefficient costs more than 2 points of pass@1, so the tuned KL is 0 and the bonuses are the only cheap source of coverage.</li>

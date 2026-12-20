@@ -28,7 +28,7 @@ def frontier(pts, yi):
 print(f"Coverage gap above the KL frontier at matched pass@1 ({split}); methods run on the tuned KL. ** ≥ 3 SE, * ≥ 2 SE\n")
 print("| base | tuned KL | " + " | ".join(METHODS) + " |")
 print("|---|---|" + "---|" * len(METHODS))
-for name, _, d in sweep.TUNEDKL_BASES:
+for name, _, d in sweep.SUITE_ORDERED:
     if not os.path.exists(os.path.join(d, "tuned_kl.json")):
         continue
     P, K = load(d), load(d + "_kl")
@@ -42,4 +42,4 @@ for name, _, d in sweep.TUNEDKL_BASES:
         mu, se = g.mean(), g.std(ddof=1) / np.sqrt(len(g))
         star = "**" if se > 0 and abs(mu) >= 3 * se else ("*" if se > 0 and abs(mu) >= 2 * se else "")
         cells.append(f"{mu:+.3f}{star}")
-    print(f"| {name} | {json.load(open(os.path.join(d, 'tuned_kl.json')))['kl']:g} | " + " | ".join(cells) + " |")
+    print(f"| {sweep.suite_label(name)} | {json.load(open(os.path.join(d, 'tuned_kl.json')))['kl']:g} | " + " | ".join(cells) + " |")

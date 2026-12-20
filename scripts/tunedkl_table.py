@@ -23,7 +23,7 @@ def load(d):
 print(f"Δ vs GRPO + tuned KL ({split}); cell = Δcoverage / Δpass@1 / Δpass@n (n = 512); ** ≥ 3 SE, * ≥ 2 SE on Δcoverage\n")
 print("| base | tuned KL | ref cov / p@1 / p@n | " + " | ".join(METHODS) + " |")
 print("|---|---|---|" + "---|" * len(METHODS))
-for name, _, d in sweep.TUNEDKL_BASES:
+for name, _, d in sweep.SUITE_ORDERED:
     if not os.path.exists(os.path.join(d, "tuned_kl.json")):
         continue
     kl = json.load(open(os.path.join(d, "tuned_kl.json")))["kl"]
@@ -37,4 +37,4 @@ for name, _, d in sweep.TUNEDKL_BASES:
         mu = dd.mean(0); se = dd.std(0, ddof=1) / np.sqrt(len(dd))
         star = "**" if abs(mu[0]) >= 3 * se[0] else ("*" if abs(mu[0]) >= 2 * se[0] else "")
         cells.append(f"{mu[0]:+.3f}{star} / {mu[1]:+.3f} / {mu[2]:+.3f}")
-    print(f"| {name} | {kl:g} | {rm[0]:.2f} / {rm[1]:.2f} / {rm[2]:.2f} | " + " | ".join(cells) + " |")
+    print(f"| {sweep.suite_label(name)} | {kl:g} | {rm[0]:.2f} / {rm[1]:.2f} / {rm[2]:.2f} | " + " | ".join(cells) + " |")

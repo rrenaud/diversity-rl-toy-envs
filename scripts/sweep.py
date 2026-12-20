@@ -85,6 +85,19 @@ TUNEDKL_BASES = (
     + [(f"sts_{r}", STS_COMMON.format(n), f"results/sts/lethal_{r}") for r, n in STS_RUNGS.items()]
 )
 
+# Benchmark suites (Dec 20, scripts/env_value.py -> results/env_value.md). CORE: the bases that separate methods on
+# held-out coverage within ~2-5 seeds at 7-30 GPU-min per 7-arm comparison, one per env family. graph_s24000 over
+# graph_s6000 (equal on coverage): its pass@64 effects correlate less with the other core bases. Everything else
+# in TUNEDKL_BASES is BACKUP: run it only to check a core result generalizes.
+CORE_BASES = ("queens_p23", "graph_s24000", "sts_mid", "latin_p60")
+BACKUP_BASES = tuple(n for n, _, _ in TUNEDKL_BASES if n not in CORE_BASES)
+assert set(CORE_BASES) <= {n for n, _, _ in TUNEDKL_BASES}
+# TUNEDKL_BASES reordered core first (in CORE_BASES order), then backup in their original order; for tables.
+SUITE_ORDERED = tuple(sorted(TUNEDKL_BASES, key=lambda b: CORE_BASES.index(b[0]) if b[0] in CORE_BASES else len(CORE_BASES)))
+def suite_label(name):
+    """Markdown row label: core bases in bold."""
+    return f"**{name}** (core)" if name in CORE_BASES else name
+
 SWEEPS = {
     # Phase 0 check: new code vs the saved single-seed legacy results (results/run1*.json)
     "parity_graph_strong": dict(common=GRAPH_STRONG, methods={"grpo": "", "novelty": "--novelty 0.5"},

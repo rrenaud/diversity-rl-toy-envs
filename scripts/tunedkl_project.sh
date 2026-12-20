@@ -8,7 +8,9 @@ cd "$(dirname "$0")/.."
 PY=${PY:-$HOME/envs/pytorch/bin/python}
 DEV=${DEV:-cuda}; TH=${TH:-2}
 rc=0
-bases=$($PY -c "import sys; sys.argv=['x']; sys.path.insert(0,'scripts'); import sweep; print(' '.join(f'{n}:{o}' for n,_,o in sweep.TUNEDKL_BASES))")
+# SUITE=core|backup|all (default all): which bases to run; see CORE_BASES in scripts/sweep.py.
+SUITE=${SUITE:-all}
+bases=$($PY -c "import sys; sys.argv=['x']; sys.path.insert(0,'scripts'); import sweep; S={'core': sweep.CORE_BASES, 'backup': sweep.BACKUP_BASES}.get('$SUITE'); print(' '.join(f'{n}:{o}' for n,_,o in sweep.SUITE_ORDERED if S is None or n in S))")
 for no in $bases; do
   n=${no%%:*}; d=${no#*:}
   par=6; case $n in sts_*) par=4;; esac

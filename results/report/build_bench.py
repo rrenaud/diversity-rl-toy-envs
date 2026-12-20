@@ -80,6 +80,19 @@ for pat in DIRS:
 for key, v in tuned.items():
     bases[key]["tuned_kl"] = v
 
+# Benchmark suite of each base (scripts/sweep.py CORE_BASES): "core" bases lead every table on the page.
+import shlex, sys
+sys.path.insert(0, os.path.join(ROOT, "scripts")); _argv, sys.argv = sys.argv, sys.argv[:1]
+import sweep
+sys.argv = _argv
+for name, common, _ in sweep.TUNEDKL_BASES:
+    a = dict(zip(*[iter(shlex.split(common))] * 2))
+    key = f"{a['--env']}/{base_of({'env': a['--env'], 'base_ckpt': a['--base_ckpt']})}"
+    if key == "graph_paths/strong": key = "graph_paths_easy/strong"
+    if key in bases:
+        bases[key]["suite"] = "core" if name in sweep.CORE_BASES else "backup"
+        bases[key]["suite_order"] = sweep.CORE_BASES.index(name) if name in sweep.CORE_BASES else None
+
 
 # Matched-pass@1 test (same as scripts/frontier_all.py): coverage gap of each method-on-tuned-KL seed above the
 # Pareto frontier of the KL grid's seed means (GRPO = KL 0), interpolated at that seed's pass@1, end value outside.

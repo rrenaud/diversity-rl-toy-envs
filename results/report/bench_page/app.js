@@ -90,6 +90,25 @@ function prep() {
 }
 const taskIds = () => [...Object.keys(D.tasks), ...Object.keys(basesByTask)].filter((t, i, a) => a.indexOf(t) === i && basesByTask[t]);
 const tlabel = t => D.tasks[t] || t;
+// Benchmark suites (scripts/sweep.py CORE_BASES): core bases lead each per-base section; the rest sit in a collapsed backup set.
+const coreList = () => taskIds().flatMap(t => basesByTask[t].filter(bb => bb.suite === 'core').map(bb => ({t, bb})))
+  .sort((a, b) => a.bb.suite_order - b.bb.suite_order);
+const backupList = () => taskIds().flatMap(t => basesByTask[t].filter(bb => bb.suite !== 'core').map(bb => ({t, bb})));
+const bkOpen = {};   // section -> backup <details> open, kept across re-renders
+function suiteHtml(sec, render) {   // render({t, bb}) -> the html for one base
+  const core = coreList(), bk = backupList();
+  if (!core.length) return bk.map(render).join('');
+  let html = `<h3 class="task">Core suite</h3>` + core.map(p => `<p class="basehd"><b class="corehd">${esc(tlabel(p.t))}</b> · ${baseHd(p.bb)}</p>` + render(p)).join('');
+  let last = null, inner = '';
+  for (const p of bk) {
+    if (p.t !== last) { inner += `<h3 class="task">${esc(tlabel(p.t))}</h3>`; last = p.t; }
+    inner += `<p class="basehd">${baseHd(p.bb)}</p>` + render(p);
+  }
+  return html + `<details class="backup" data-sec="${sec}"${bkOpen[sec] ? ' open' : ''}><summary>Backup set: ${bk.length} more bases</summary>${inner}</details>`;
+}
+function wireBackup(host, sec, onOpen) {
+  host.addEventListener('toggle', e => { if (!e.target.matches('details.backup')) return; bkOpen[sec] = e.target.open; if (e.target.open && onOpen) onOpen(); }, true);
+}
 
 // ---------- summary ----------
 function asOf(lastMod) {
@@ -249,8 +268,7 @@ function wireLbSort() {
   $('lb-host').addEventListener('keydown', e => { const th = e.target.closest('th[data-sort]'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(th); } });
 }
 function leaderboard() {
-  $('lb-host').innerHTML = taskIds().map(t => `<h3 class="task">${esc(tlabel(t))}</h3>` +
-    basesByTask[t].map(bb => `<p class="basehd">${baseHd(bb)}</p>` + lbTable(t, bb.base)).join('')).join('');
+  $('lb-host').innerHTML = suiteHtml('lb', p => lbTable(p.t, p.bb.base));
 }
 
 // ---------- plotting helpers ----------
@@ -344,17 +362,13 @@ function bonusStrength() {
 // ---------- pass@k: every task, every base ----------
 function passk() {
   const host = $('pk-host'), L = baseLayout();
-  const panels = taskIds().flatMap(t => basesByTask[t].map(bb => ({t, bb, id: `pk-${t}-${bb.base}`})));
+  const pid = p => `pk-${p.t}-${p.bb.base}`;
+  const panels = [...coreList(), ...backupList()].map(p => ({...p, id: pid(p)}));
   const key = panels.map(p => p.id).join();
-  if (host.dataset.k !== key) {
-    let html = '', last = null;
-    for (const p of panels) {
-      if (p.t !== last) { html += `<h3 class="task">${esc(tlabel(p.t))}</h3>`; last = p.t; }
-      html += `<p class="basehd">${baseHd(p.bb)}</p><div class="plot" id="${esc(p.id)}"></div>`;
-    }
-    host.innerHTML = html; host.dataset.k = key;
-  }
+  if (host.dataset.k !== key) { host.innerHTML = suiteHtml('pk', p => `<div class="plot" id="${esc(pid(p))}"></div>`); host.dataset.k = key; }
+  const bkShut = !bkOpen.pk;
   for (const {t, bb, id} of panels) {
+    if (bkShut && bb.suite !== 'core' && coreList().length) continue;   // drawn when the backup set is opened
     const b = bb.base, traces = [];
     for (const m of methodsAt(t, b)) {
       const d = KS.map(k => delta(t, b, m.method, pk(k)));
@@ -426,7 +440,11 @@ function frGap(f, method) {
 function frTable() {
   const fs = FR(), cols = methods.filter(m => m.weight === 1 && m.family !== 'grpo' && m.family !== 'kl' && shown(m.method) && fs.some(f => f.gaps[m.method]));
   const head = `<thead><tr><th>Task · base</th><th>Tuned β</th>${cols.map(m => `<th>${esc(m.label)}</th>`).join('')}</tr></thead>`;
-  const rows = taskIds().flatMap(t => basesByTask[t].map(bb => fs.find(f => f.task === t && f.base === bb.base)).filter(Boolean)).map(f =>
+  const ord = [...coreList(), ...backupList()];
+  const nCore = ord.filter(p => p.bb.suite === 'core' && fs.some(f => f.task === p.t && f.base === p.bb.base)).length;
+  const rows = ord.map(p => fs.find(f => f.task === p.t && f.base === p.bb.base)).filter(Boolean).map((f, i) =>
+    (nCore && i === 0 ? `<tr class="suite"><td colspan="${cols.length + 2}">Core suite</td></tr>` : '') +
+    (nCore && i === nCore ? `<tr class="suite"><td colspan="${cols.length + 2}">Backup set</td></tr>` : '') +
     `<tr><td>${esc(tlabel(f.task))} · ${esc(f.base)}</td><td>${f.tuned_kl}</td>${cols.map(m => {
       const d = frGap(f, m.method);
       if (!d.n) return '<td>—</td>';
@@ -553,9 +571,10 @@ async function boot() {
   paintAlgos();
   asOf(res.headers.get('Last-Modified'));
   findings();
-  $('fr-base').innerHTML = taskIds().flatMap(t => basesByTask[t].filter(bb => FR().some(f => f.task === t && f.base === bb.base))
-    .map(bb => `<option value="${esc(t)}|${esc(bb.base)}">${esc(tlabel(t))} · ${esc(bb.base)} (β=${bb.tuned_kl})</option>`)).join('');
-  $('fr-base').value = 'queens|p41';
+  const frOpt = ps => ps.filter(({t, bb}) => FR().some(f => f.task === t && f.base === bb.base))
+    .map(({t, bb}) => `<option value="${esc(t)}|${esc(bb.base)}">${esc(tlabel(t))} · ${esc(bb.base)} (β=${bb.tuned_kl})</option>`).join('');
+  $('fr-base').innerHTML = coreList().length ? `<optgroup label="Core suite">${frOpt(coreList())}</optgroup><optgroup label="Backup set">${frOpt(backupList())}</optgroup>` : frOpt(backupList());
+  $('fr-base').selectedIndex = 0;
   $('fr-base').addEventListener('change', frPlot);
   $('regime').addEventListener('click', e => { const b = e.target.closest('button[data-r]'); if (b && b.dataset.r !== REG) setRegime(b.dataset.r); });
   for (const x of $('regime').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.r === REG));
@@ -563,6 +582,7 @@ async function boot() {
   $('findings-tkl').hidden = REG !== 'tkl'; $('findings').hidden = REG === 'tkl';
   $('bq-metric').innerHTML = bqMetrics().map(m => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
   chips(); wireChips(); wireLbSort();
+  wireBackup($('lb-host'), 'lb'); wireBackup($('pk-host'), 'pk', passk);
   leaderboard();
   $('bq-metric').addEventListener('change', baseQuality);
   $('bs-metric').addEventListener('change', bonusStrength);
