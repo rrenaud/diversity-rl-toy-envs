@@ -1,0 +1,23 @@
+env graph_paths {'n_nodes': 200, 'edge_p': 0.03, 'sft_frac': 0.1, 'min_dist': 4} splits {'sft': 128, 'rl': 576, 'heldout': 577} params 0.65M device cuda
+loaded base checkpoints/graph/weak_s24000.pt {'vocab': 202, 'max_len': 27, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 29}
+rl 0 reward 0.207 task_reward 0.207 distinct_correct/group 0.66 all_correct_groups 0.06
+rl 25 reward 0.375 task_reward 0.375 distinct_correct/group 0.56 all_correct_groups 0.14
+rl 50 reward 0.523 task_reward 0.523 distinct_correct/group 0.91 all_correct_groups 0.23
+rl 75 reward 0.668 task_reward 0.668 distinct_correct/group 1.12 all_correct_groups 0.29
+rl 100 reward 0.535 task_reward 0.535 distinct_correct/group 1.16 all_correct_groups 0.37
+rl 125 reward 0.578 task_reward 0.578 distinct_correct/group 0.97 all_correct_groups 0.41
+rl 150 reward 0.613 task_reward 0.613 distinct_correct/group 0.78 all_correct_groups 0.45
+rl 175 reward 0.535 task_reward 0.535 distinct_correct/group 1.06 all_correct_groups 0.50
+rl 200 reward 0.590 task_reward 0.590 distinct_correct/group 1.16 all_correct_groups 0.51
+rl 225 reward 0.578 task_reward 0.578 distinct_correct/group 1.12 all_correct_groups 0.54
+rl 250 reward 0.660 task_reward 0.660 distinct_correct/group 0.88 all_correct_groups 0.57
+rl 275 reward 0.703 task_reward 0.703 distinct_correct/group 1.09 all_correct_groups 0.59
+rl 300 reward 0.684 task_reward 0.684 distinct_correct/group 1.03 all_correct_groups 0.56
+rl 325 reward 0.688 task_reward 0.688 distinct_correct/group 1.25 all_correct_groups 0.60
+rl 350 reward 0.711 task_reward 0.711 distinct_correct/group 1.12 all_correct_groups 0.61
+rl 375 reward 0.648 task_reward 0.648 distinct_correct/group 1.03 all_correct_groups 0.64
+rl 399 reward 0.699 task_reward 0.699 distinct_correct/group 0.91 all_correct_groups 0.61
+[rl] heldout: p@1=0.552 p@2=0.601 p@4=0.633 p@8=0.662 p@16=0.687 p@32=0.712 p@64=0.735 p@128=0.758 p@256=0.780 p@512=0.795 | distinct=1.54 coverage=0.686 KL(U||P)=1.358 eff_sols=1.38 exact_p@1=0.551
+[rl] rl: p@1=0.722 p@2=0.742 p@4=0.750 p@8=0.755 p@16=0.760 p@32=0.764 p@64=0.769 p@128=0.778 p@256=0.789 p@512=0.802 | distinct=1.52 coverage=0.682 KL(U||P)=1.636 eff_sols=1.36 exact_p@1=0.722
+timing base_eval=0.4s rl=18.7s eval=24.2s total=43.4s rl_sample=10.3s rl_update=8.2s
+saved results/phase6/graph_s24000/kl0.01_s0.json

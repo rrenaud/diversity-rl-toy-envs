@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diversity RL benchmarks</title>
-<meta name="claude:search" content="Benchmark tables and charts comparing diversity bonuses against GRPO for reinforcement learning with verifiable rewards on tiny transformers. Every task and base model is shown in turn, with pass@k, solution coverage and KL-to-uniform, with paired deltas and standard errors. A thickets section compares one policy against a majority vote of eight policies trained on disjoint data shards. A plain single-column research results page with plotly charts; also called a leaderboard or results report.">
+<meta name="claude:search" content="Benchmark tables and charts comparing diversity bonuses against GRPO with a tuned KL-to-base penalty (and against plain GRPO) for reinforcement learning with verifiable rewards on tiny transformers. Every task and base model is shown in turn, with pass@k, solution coverage and KL-to-uniform, with paired deltas and standard errors. A thickets section compares one policy against a majority vote of eight policies trained on disjoint data shards. A plain single-column research results page with plotly charts; also called a leaderboard or results report.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap">
 <style>
@@ -96,17 +96,34 @@ h3.kind::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <main>
 <section id="summary" style="border:0;margin:0;padding:0">
 <h1>Diversity RL benchmarks</h1>
-<p class="lede">Diversity bonuses vs plain GRPO for RL with verifiable rewards, on ~0.8M-parameter transformers and five puzzle tasks with fully enumerable solution sets. All metrics are held out: 400 problems × 512 samples.</p>
+<p class="lede">Diversity bonuses for RL with verifiable rewards, on small transformers and six puzzle tasks with fully enumerable solution sets, including one-turn lethal puzzles from a Slay the Spire 2 simulator. The baseline is GRPO with a KL-to-base penalty tuned per base model, and every bonus runs on top of that same KL. All metrics are held out: 400 problems × 512 samples.</p>
 <p class="asof" id="asof">Loading data…</p>
-<nav class="scroll"><a href="#leaderboard">Leaderboard</a><a href="#base-quality">Base quality</a><a href="#bonus-strength">Bonus strength</a><a href="#passk">pass@k curve</a><a href="#thickets">Thickets</a><a href="#methods">Methods &amp; metrics</a></nav>
-<ul class="find" id="findings"></ul>
+<nav class="scroll"><a href="#frontier">Matched pass@1</a><a href="#leaderboard">Leaderboard</a><a href="#base-quality">Base quality</a><a href="#bonus-strength">Bonus strength</a><a href="#passk">pass@k curve</a><a href="#thickets">Thickets</a><a href="#methods">Methods &amp; metrics</a></nav>
+<ul class="find" id="findings-tkl">
+<li><b>Against GRPO + tuned KL, the bonuses win clearly on graph paths and 10-queens and modestly on the stronger Latin bases.</b> On graph paths (every base from 1,500 to 24,000 SFT steps), novelty, both LOO-Eigens, unlikeliness and fake reward sit about 3–10 points of coverage above the KL frontier at the same pass@1. On 10-queens p41 four of them are about 9–11 points above it, and LOO-Eigen (gradients) is 15 points above it on queens p15. On Latin p40–p60 the gain is 1–3 points.</li>
+<li><b>On 3-SAT, subset sum, Latin p17 and the StS2 lethal puzzles, the bonuses land on the KL frontier:</b> whatever diversity they add, a stronger KL buys at the same pass@1. The big 3-SAT wins against plain GRPO (which collapses coverage from 0.90 to 0.09) disappear once the baseline has KL.</li>
+<li>The bonuses matter most where KL can't help. On graph paths and 10-queens p23, every KL coefficient costs more than 2 points of pass@1, so the tuned KL is 0 and the bonuses are the only cheap source of coverage.</li>
+<li>Grad-distance weight never beats the frontier reliably on any task.</li>
+<li>How the KL was tuned: for each base, on the RL split (not held out), the KL coefficient with the best mean pass@k (k = 1…512) among those within 2 points of GRPO's pass@1. Grid: 0, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.5, 1.</li>
+</ul>
+<ul class="find" id="findings" hidden></ul>
 </section>
 
-<div class="chipbar"><div id="chips" class="chips" role="group" aria-label="Show or hide methods in every chart and table"></div><p class="chiphint">Click a method’s name to show or hide all its variants, or a single ×2 / ×4 / β variant on its own; double-click to show only it (with GRPO). Fake reward and grad-distance weight start hidden.</p></div>
+<div class="chipbar"><div class="ctl" style="margin:0 0 8px;align-items:center"><span class="note" style="font-size:13px">Baseline</span><div class="seg" id="regime" role="group" aria-label="Baseline the methods run on and are compared to"><button type="button" data-r="tkl" aria-pressed="true">GRPO + tuned KL</button><button type="button" data-r="plain" aria-pressed="false">Plain GRPO (no KL)</button></div></div><div id="chips" class="chips" role="group" aria-label="Show or hide methods in every chart and table"></div><p class="chiphint">The baseline switch changes the leaderboard and every chart except the matched pass@1 section: with GRPO + tuned KL, every method runs on top of that KL and is compared to it. Click a method’s name to show or hide all its variants, or a single ×2 / ×4 / β variant on its own; double-click to show only it (with GRPO). Fake reward and grad-distance weight start hidden.</p></div>
+
+<section id="frontier">
+<h2>Matched pass@1: do bonuses beat simply turning up the KL?</h2>
+<p class="note">A bonus that only trades pass@1 for diversity is no better than a stronger KL penalty. For each base, the gray points are GRPO with each KL coefficient in the grid (seed means; the star is the tuned one), and the dashed line is their Pareto frontier of pass@1 vs coverage. Colored points are the bonuses run on top of the tuned KL (± SE over 3 seeds). A bonus helps only if it sits above the line.</p>
+<div class="ctl"><label for="fr-base">Task and base<select id="fr-base"></select></label></div>
+<div id="fr-plot" class="plot"></div>
+<h3>Coverage gap above the KL frontier, every base</h3>
+<p class="note">Each seed's coverage minus the frontier's coverage at that seed's own pass@1 (linear interpolation; the end value is used when a method's pass@1 is outside the grid's range); mean ± SE over seeds. Shaded cells have |gap| ≥ 3 SE: <span class="key" style="background:var(--up);margin-left:2px"></span>above the frontier <span class="key" style="background:var(--down)"></span>below it. Columns follow the method chips above.</p>
+<div id="fr-table"></div>
+</section>
 
 <section id="leaderboard">
 <h2>Leaderboard</h2>
-<p class="note">Base model and GRPO rows show levels. Every other row shows the change vs GRPO, paired by RL seed, as mean ± SE over seeds. pass@k is in percentage points. Click a column header to sort that table by impact on that metric (again to reverse). Shaded cells have |Δ| ≥ 3 SE: <span class="key" style="background:var(--up);margin-left:2px"></span>better <span class="key" style="background:var(--down)"></span>worse (lower KL counts as better).</p>
+<p class="note">Base model and <span class="refname">GRPO + tuned KL</span> rows show levels. Every other row shows the change vs <span class="refname">GRPO + tuned KL</span>, paired by RL seed, as mean ± SE over seeds. pass@k is in percentage points. Click a column header to sort that table by impact on that metric (again to reverse). Shaded cells have |Δ| ≥ 3 SE: <span class="key" style="background:var(--up);margin-left:2px"></span>better <span class="key" style="background:var(--down)"></span>worse (lower KL counts as better).</p>
 <div id="lb-host"></div>
 </section>
 
@@ -119,14 +136,14 @@ h3.kind::after{content:"";flex:1;border-top:1px solid var(--rule)}
 
 <section id="bonus-strength">
 <h2>Bonus strength</h2>
-<p class="note">Change vs GRPO (paired by seed, same base) as the bonus weight is multiplied by 1, 2 and 4. GRPO + KL to base is plotted against its KL coefficient instead.</p>
+<p class="note">Change vs <span class="refname">GRPO + tuned KL</span> (paired by seed, same base) as the bonus weight is multiplied by 1, 2 and 4. On top of the tuned KL only the StS2 sft2000 base has the ×2 / ×4 sweep. With the plain GRPO baseline, GRPO + KL to base is also plotted against its KL coefficient.</p>
 <div class="ctl" id="bs-ctl"><label for="bs-metric">Metric<select id="bs-metric"><option value="coverage">Δ coverage</option><option value="p1">Δ pass@1 (pts)</option></select></label></div>
 <div id="bs-plots"></div>
 </section>
 
 <section id="passk">
 <h2>Δ pass@k across k</h2>
-<p class="note">Change in pass@k vs GRPO (percentage points, paired by seed, ± SE), one chart per task and base model.</p>
+<p class="note">Change in pass@k vs <span class="refname">GRPO + tuned KL</span> (percentage points, paired by seed, ± SE), one chart per task and base model.</p>
 <div id="pk-host"></div>
 </section>
 
@@ -167,7 +184,7 @@ h3.kind::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <section id="methods">
 <h2>Methods, metrics and caveats</h2>
 <h3>Setup</h3>
-<p>Models are ~0.8M-parameter GPTs, SFT'd on uniformly random valid solutions, then trained with RL from that checkpoint. Base names pNN mean held-out pass@1 ≈ NN%; graph bases are "weak" and "strong".</p>
+<p>Models are small GPTs (~0.8M parameters on the five toy tasks), SFT'd on uniformly random valid solutions, then trained with RL from that checkpoint. Base names pNN mean held-out pass@1 ≈ NN%; sftNNNN names give the number of SFT steps (graph paths and StS2); the strong graph base is a separate, easier setup.</p>
 <h3 class="kind">Datasets</h3>
 <dl class="datasets">
 <div><dt>Graph paths</dt><dd>Shortest-ish paths between two nodes of a random graph.</dd></div>
@@ -175,6 +192,7 @@ h3.kind::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <div><dt>Subset sum</dt><dd>10 integers; any subset hitting the target.</dd></div>
 <div><dt>Latin square</dt><dd>5×5 with 8 givens.</dd></div>
 <div><dt>10-queens</dt><dd>10×10 board with 2 rows given.</dd></div>
+<div><dt>StS2 lethal puzzles</dt><dd>One Slay the Spire 2 combat turn from a headless simulator: play cards to kill every enemy. Wins found by exhaustive search; coverage counts distinct minimal winning card sets.</dd></div>
 </dl>
 <h3 class="kind">Algorithms</h3>
 <p>All bonuses act only on correct rollouts.</p>
@@ -187,7 +205,8 @@ h3.kind::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <div data-fam="unlikely"><dt>Unlikeliness</dt><dd>Correct rollouts ranked by log p; the most likely one gets reward × (1 − β).</dd></div>
 <div data-fam="fake"><dt>Fake reward</dt><dd>In all-correct groups, advantage ∝ ‖g<sub>i</sub> − ḡ‖ of head gradients.</dd></div>
 <div data-fam="gdw"><dt>Grad-distance weight</dt><dd>Positive advantages scaled by the cosine distance of the rollout's head gradient to the leave-one-out mean.</dd></div>
-<div data-fam="kl"><dt>GRPO + KL to base</dt><dd>GRPO with a k3 per-token KL penalty to the base model.</dd></div>
+<div data-fam="kl"><dt>GRPO + KL to base</dt><dd>GRPO with a k3 per-token KL penalty to the base model. With the coefficient tuned per base, this is the baseline.</dd></div>
+<div data-fam="novelty_core"><dt>Novelty (core-reduced distance)</dt><dd>StS2 only: novelty where each win is first reduced to its minimal core, so padding a win with extra plays doesn't count as new.</dd></div>
 </dl>
 <h3 class="kind">Metrics</h3>
 <dl class="metrics">
@@ -195,12 +214,14 @@ h3.kind::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <dt>Coverage</dt><dd>Share of all valid solutions that appear among the 512 samples (the solution sets are enumerable).</dd>
 <dt>KL(U‖P)</dt><dd>KL from the uniform distribution over valid solutions to the model's distribution renormalised on valid solutions, computed exactly by teacher forcing. Lower means more even.</dd>
 <dt>Distinct</dt><dd>Distinct correct solutions among the samples.</dd>
-<dt>Δ vs GRPO</dt><dd>Paired by RL seed (same task, base and seed index); mean over seeds ± standard error over seeds. With 3 seeds that SE has only 2 degrees of freedom, so treat 3 SE as a rough flag, not a test.</dd>
+<dt>Δ vs baseline</dt><dd>Paired by RL seed (same task, base and seed index); mean over seeds ± standard error over seeds. With 3 seeds that SE has only 2 degrees of freedom, so treat 3 SE as a rough flag, not a test.</dd>
 </dl>
 <h3>Caveats</h3>
 <ul>
 <li>3 RL seeds per cell.</li>
-<li>Bonus weights were tuned on graph paths and reused on the other tasks.</li>
+<li>Bonus weights were tuned on graph paths and reused on the other tasks; they were not retuned on top of the KL.</li>
+<li>With the tuned-KL baseline, the GRPO + tuned KL runs are the same runs that won the KL search (picked on the RL split), so they had a small selection advantage over the bonuses.</li>
+<li>20 bases × 6 bonuses at a 3-SE flag with 2 degrees of freedom: expect a few false positives. Cells with zero SE show no shading.</li>
 <li>One GRPO seed on subset sum collapsed to pass@1 0.04, which inflates the SE of every subset-sum Δ.</li>
 <li>Soft Q is left out of every view: it has a single seed and, at its graph-paths setting, collapses to pass@1 0 on the other tasks.</li>
 </ul>

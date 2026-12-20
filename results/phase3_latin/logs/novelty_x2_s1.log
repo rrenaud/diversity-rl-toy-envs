@@ -1,0 +1,23 @@
+env latin {} splits {'heldout': 1024, 'rl': 20000, 'sft': 20000} params 0.80M device cuda
+loaded base checkpoints/tiny/latin/pass17.pt {'vocab': 14, 'max_len': 51, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 51}
+rl 0 reward 0.242 task_reward 0.168 distinct_correct/group 1.12 all_correct_groups 0.00
+rl 25 reward 0.221 task_reward 0.176 distinct_correct/group 0.88 all_correct_groups 0.00
+rl 50 reward 0.210 task_reward 0.152 distinct_correct/group 0.81 all_correct_groups 0.01
+rl 75 reward 0.271 task_reward 0.223 distinct_correct/group 1.06 all_correct_groups 0.01
+rl 100 reward 0.250 task_reward 0.195 distinct_correct/group 0.97 all_correct_groups 0.01
+rl 125 reward 0.199 task_reward 0.164 distinct_correct/group 0.69 all_correct_groups 0.01
+rl 150 reward 0.254 task_reward 0.195 distinct_correct/group 0.94 all_correct_groups 0.01
+rl 175 reward 0.160 task_reward 0.129 distinct_correct/group 0.62 all_correct_groups 0.01
+rl 200 reward 0.281 task_reward 0.223 distinct_correct/group 1.06 all_correct_groups 0.01
+rl 225 reward 0.188 task_reward 0.137 distinct_correct/group 0.72 all_correct_groups 0.01
+rl 250 reward 0.288 task_reward 0.234 distinct_correct/group 1.12 all_correct_groups 0.00
+rl 275 reward 0.276 task_reward 0.230 distinct_correct/group 0.84 all_correct_groups 0.01
+rl 300 reward 0.078 task_reward 0.062 distinct_correct/group 0.31 all_correct_groups 0.00
+rl 325 reward 0.147 task_reward 0.121 distinct_correct/group 0.53 all_correct_groups 0.01
+rl 350 reward 0.166 task_reward 0.141 distinct_correct/group 0.62 all_correct_groups 0.01
+rl 375 reward 0.189 task_reward 0.160 distinct_correct/group 0.59 all_correct_groups 0.01
+rl 399 reward 0.167 task_reward 0.137 distinct_correct/group 0.44 all_correct_groups 0.00
+[rl] heldout: p@1=0.109 p@2=0.175 p@4=0.256 p@8=0.344 p@16=0.432 p@32=0.513 p@64=0.584 p@128=0.646 p@256=0.702 p@512=0.757 | distinct=2.02 coverage=0.296 KL(U||P)=4.292 eff_sols=1.89 exact_p@1=0.110
+[rl] rl: p@1=0.118 p@2=0.187 p@4=0.267 p@8=0.352 p@16=0.434 p@32=0.510 p@64=0.580 p@128=0.642 p@256=0.694 p@512=0.733 | distinct=1.99 coverage=0.285 KL(U||P)=4.274 eff_sols=1.98 exact_p@1=0.117
+timing base_eval=0.4s rl=22.2s eval=23.6s total=46.1s rl_sample=13.1s rl_update=8.9s
+saved results/phase3_latin/novelty_x2_s1.json

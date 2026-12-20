@@ -1,0 +1,25 @@
+env graph_paths {'n_nodes': 200, 'edge_p': 0.03, 'sft_frac': 0.25, 'min_dist': 3} splits {'sft': 626, 'rl': 939, 'heldout': 940} params 0.65M device cuda
+loaded base checkpoints/base1.pt {'vocab': 202, 'max_len': 27, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 29}
+[base] heldout: p@1=0.713 p@2=0.823 p@4=0.885 p@8=0.918 p@16=0.938 p@32=0.952 p@64=0.962 p@128=0.970 p@256=0.978 p@512=0.985 | distinct=2.43 coverage=0.965 KL(U||P)=0.321 eff_sols=1.93 exact_p@1=0.713
+[base] rl: p@1=0.704 p@2=0.828 p@4=0.898 p@8=0.936 p@16=0.957 p@32=0.970 p@64=0.978 p@128=0.983 p@256=0.987 p@512=0.990 | distinct=2.21 coverage=0.973 KL(U||P)=0.253 eff_sols=1.83 exact_p@1=0.704
+rl 0 reward 0.758 task_reward 0.699 distinct_correct/group 1.44 all_correct_groups 0.31
+rl 25 reward 0.840 task_reward 0.742 distinct_correct/group 1.84 all_correct_groups 0.41
+rl 50 reward 0.962 task_reward 0.855 distinct_correct/group 2.06 all_correct_groups 0.51
+rl 75 reward 0.984 task_reward 0.883 distinct_correct/group 1.84 all_correct_groups 0.56
+rl 100 reward 0.823 task_reward 0.746 distinct_correct/group 1.47 all_correct_groups 0.57
+rl 125 reward 0.938 task_reward 0.895 distinct_correct/group 1.31 all_correct_groups 0.62
+rl 150 reward 0.995 task_reward 0.910 distinct_correct/group 1.62 all_correct_groups 0.68
+rl 175 reward 0.955 task_reward 0.867 distinct_correct/group 1.59 all_correct_groups 0.69
+rl 200 reward 1.030 task_reward 0.953 distinct_correct/group 1.69 all_correct_groups 0.68
+rl 225 reward 1.051 task_reward 0.965 distinct_correct/group 1.69 all_correct_groups 0.70
+rl 250 reward 1.018 task_reward 0.922 distinct_correct/group 1.81 all_correct_groups 0.71
+rl 275 reward 1.119 task_reward 0.973 distinct_correct/group 2.25 all_correct_groups 0.73
+rl 300 reward 0.997 task_reward 0.945 distinct_correct/group 1.38 all_correct_groups 0.78
+rl 325 reward 1.013 task_reward 0.941 distinct_correct/group 1.47 all_correct_groups 0.77
+rl 350 reward 1.073 task_reward 0.957 distinct_correct/group 1.75 all_correct_groups 0.74
+rl 375 reward 1.029 task_reward 0.938 distinct_correct/group 1.62 all_correct_groups 0.80
+rl 399 reward 1.037 task_reward 0.961 distinct_correct/group 1.59 all_correct_groups 0.82
+[rl] heldout: p@1=0.874 p@2=0.922 p@4=0.938 p@8=0.948 p@16=0.957 p@32=0.964 p@64=0.972 p@128=0.978 p@256=0.982 p@512=0.985 | distinct=2.44 coverage=0.965 KL(U||P)=0.341 eff_sols=1.95 exact_p@1=0.874
+[rl] rl: p@1=0.962 p@2=0.990 p@4=0.992 p@8=0.992 p@16=0.992 p@32=0.993 p@64=0.993 p@128=0.993 p@256=0.993 p@512=0.993 | distinct=2.19 coverage=0.973 KL(U||P)=0.252 eff_sols=1.89 exact_p@1=0.962
+timing base_eval=17.6s rl=18.4s eval=17.2s total=53.2s rl_sample=9.4s rl_update=8.8s
+saved results/phase4/graph_strong/novelty_s0.json

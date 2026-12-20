@@ -1,0 +1,23 @@
+env sat {} splits {'heldout': 1024, 'rl': 20000, 'sft': 20000} params 0.80M device cuda
+loaded base checkpoints/tiny/sat/pass15.pt {'vocab': 21, 'max_len': 69, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 69}
+rl 0 reward 0.145 task_reward 0.145 distinct_correct/group 1.09 all_correct_groups 0.00
+rl 25 reward 0.266 task_reward 0.266 distinct_correct/group 1.09 all_correct_groups 0.01
+rl 50 reward 0.352 task_reward 0.352 distinct_correct/group 1.09 all_correct_groups 0.05
+rl 75 reward 0.148 task_reward 0.148 distinct_correct/group 0.53 all_correct_groups 0.07
+rl 100 reward 0.281 task_reward 0.281 distinct_correct/group 0.78 all_correct_groups 0.09
+rl 125 reward 0.312 task_reward 0.312 distinct_correct/group 1.12 all_correct_groups 0.11
+rl 150 reward 0.434 task_reward 0.434 distinct_correct/group 1.50 all_correct_groups 0.08
+rl 175 reward 0.281 task_reward 0.281 distinct_correct/group 1.03 all_correct_groups 0.10
+rl 200 reward 0.328 task_reward 0.328 distinct_correct/group 0.91 all_correct_groups 0.08
+rl 225 reward 0.148 task_reward 0.148 distinct_correct/group 0.56 all_correct_groups 0.14
+rl 250 reward 0.340 task_reward 0.340 distinct_correct/group 0.88 all_correct_groups 0.12
+rl 275 reward 0.293 task_reward 0.293 distinct_correct/group 0.97 all_correct_groups 0.12
+rl 300 reward 0.297 task_reward 0.297 distinct_correct/group 1.16 all_correct_groups 0.11
+rl 325 reward 0.238 task_reward 0.238 distinct_correct/group 0.84 all_correct_groups 0.10
+rl 350 reward 0.395 task_reward 0.395 distinct_correct/group 1.44 all_correct_groups 0.13
+rl 375 reward 0.469 task_reward 0.469 distinct_correct/group 1.12 all_correct_groups 0.13
+rl 399 reward 0.406 task_reward 0.406 distinct_correct/group 0.84 all_correct_groups 0.16
+[rl] heldout: p@1=0.301 p@2=0.375 p@4=0.442 p@8=0.502 p@16=0.557 p@32=0.616 p@64=0.680 p@128=0.748 p@256=0.813 p@512=0.873 | distinct=2.78 coverage=0.166 KL(U||P)=6.953 eff_sols=2.02 exact_p@1=0.300
+[rl] rl: p@1=0.370 p@2=0.445 p@4=0.509 p@8=0.562 p@16=0.610 p@32=0.658 p@64=0.711 p@128=0.767 p@256=0.821 p@512=0.868 | distinct=2.98 coverage=0.174 KL(U||P)=7.062 eff_sols=1.94 exact_p@1=0.371
+timing base_eval=0.4s rl=26.1s eval=22.5s total=49.0s rl_sample=9.8s rl_update=16.1s
+saved results/phase3_sat/fake_x2_s0.json

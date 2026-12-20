@@ -1,0 +1,23 @@
+env sts_puzzles {'data': 'envs/sts_puzzles/data/lethal_v1'} splits {'rl': 20000, 'heldout': 400, 'sft': 200000} params 0.67M device cuda
+loaded base checkpoints/sts/lethal_s2000.pt {'vocab': 241, 'max_len': 88, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 90}
+rl 0 reward 0.305 task_reward 0.305 distinct_correct/group 1.19 all_correct_groups 0.03
+rl 25 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 50 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 75 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 100 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 125 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 150 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 175 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 200 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 225 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 250 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 275 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 300 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 325 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 350 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 375 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+rl 399 reward 0.000 task_reward 0.000 distinct_correct/group 0.00 all_correct_groups 0.00
+[rl] heldout: p@1=0.000 p@2=0.000 p@4=0.000 p@8=0.000 p@16=0.000 p@32=0.000 p@64=0.000 p@128=0.000 p@256=0.000 p@512=0.000 | distinct=0.00 coverage=0.000 KL(U||P)=10.903 eff_sols=1.30 exact_p@1=0.000 cov_multiset=0.000 cov_seq=0.000 distinct1=nan distinct2=nan pad_rate=nan pair_edit=nan
+[rl] rl: p@1=0.000 p@2=0.000 p@4=0.000 p@8=0.000 p@16=0.000 p@32=0.000 p@64=0.000 p@128=0.000 p@256=0.000 p@512=0.000 | distinct=0.00 coverage=0.000 KL(U||P)=9.989 eff_sols=1.33 exact_p@1=0.000 cov_multiset=0.000 cov_seq=0.000 distinct1=nan distinct2=nan pad_rate=nan pair_edit=nan
+timing base_eval=0.5s rl=63.9s eval=37.9s total=102.3s rl_sample=5.9s rl_update=57.9s
+saved results/sts/lethal_mid/softq_r1_s0.json

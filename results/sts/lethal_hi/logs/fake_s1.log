@@ -1,0 +1,23 @@
+env sts_puzzles {'data': 'envs/sts_puzzles/data/lethal_v1'} splits {'rl': 20000, 'heldout': 400, 'sft': 200000} params 0.67M device cuda
+loaded base checkpoints/sts/lethal_s8000.pt {'vocab': 241, 'max_len': 88, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 90}
+rl 0 reward 0.488 task_reward 0.488 distinct_correct/group 1.91 all_correct_groups 0.06
+rl 25 reward 0.652 task_reward 0.652 distinct_correct/group 1.75 all_correct_groups 0.23
+rl 50 reward 0.672 task_reward 0.672 distinct_correct/group 1.88 all_correct_groups 0.29
+rl 75 reward 0.707 task_reward 0.707 distinct_correct/group 2.06 all_correct_groups 0.30
+rl 100 reward 0.660 task_reward 0.660 distinct_correct/group 1.62 all_correct_groups 0.34
+rl 125 reward 0.730 task_reward 0.730 distinct_correct/group 1.84 all_correct_groups 0.34
+rl 150 reward 0.758 task_reward 0.758 distinct_correct/group 2.03 all_correct_groups 0.35
+rl 175 reward 0.684 task_reward 0.684 distinct_correct/group 1.84 all_correct_groups 0.35
+rl 200 reward 0.680 task_reward 0.680 distinct_correct/group 1.56 all_correct_groups 0.36
+rl 225 reward 0.750 task_reward 0.750 distinct_correct/group 2.06 all_correct_groups 0.36
+rl 250 reward 0.676 task_reward 0.676 distinct_correct/group 1.91 all_correct_groups 0.42
+rl 275 reward 0.773 task_reward 0.773 distinct_correct/group 2.00 all_correct_groups 0.38
+rl 300 reward 0.621 task_reward 0.621 distinct_correct/group 1.72 all_correct_groups 0.42
+rl 325 reward 0.766 task_reward 0.766 distinct_correct/group 1.72 all_correct_groups 0.41
+rl 350 reward 0.711 task_reward 0.711 distinct_correct/group 1.66 all_correct_groups 0.41
+rl 375 reward 0.785 task_reward 0.785 distinct_correct/group 2.03 all_correct_groups 0.43
+rl 399 reward 0.777 task_reward 0.777 distinct_correct/group 1.81 all_correct_groups 0.45
+[rl] heldout: p@1=0.721 p@2=0.828 p@4=0.893 p@8=0.930 p@16=0.950 p@32=0.961 p@64=0.969 p@128=0.974 p@256=0.977 p@512=0.980 | distinct=3.35 coverage=0.882 KL(U||P)=1.173 eff_sols=1.74 exact_p@1=0.596 cov_multiset=0.829 cov_seq=0.683 distinct1=0.013 distinct2=0.024 pad_rate=0.187 pair_edit=0.343
+[rl] rl: p@1=0.714 p@2=0.818 p@4=0.880 p@8=0.918 p@16=0.941 p@32=0.957 p@64=0.967 p@128=0.974 p@256=0.977 p@512=0.980 | distinct=3.19 coverage=0.875 KL(U||P)=1.207 eff_sols=1.74 exact_p@1=0.608 cov_multiset=0.826 cov_seq=0.675 distinct1=0.013 distinct2=0.026 pad_rate=0.144 pair_edit=0.358
+timing base_eval=0.5s rl=28.6s eval=33.4s total=62.5s rl_sample=11.3s rl_update=17.1s
+saved results/sts/lethal_hi/fake_s1.json

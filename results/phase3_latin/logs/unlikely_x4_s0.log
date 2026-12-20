@@ -1,0 +1,23 @@
+env latin {} splits {'heldout': 1024, 'rl': 20000, 'sft': 20000} params 0.80M device cuda
+loaded base checkpoints/tiny/latin/pass17.pt {'vocab': 14, 'max_len': 51, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 51}
+rl 0 reward 0.120 task_reward 0.156 distinct_correct/group 1.03 all_correct_groups 0.00
+rl 25 reward 0.144 task_reward 0.176 distinct_correct/group 0.91 all_correct_groups 0.00
+rl 50 reward 0.105 task_reward 0.133 distinct_correct/group 0.66 all_correct_groups 0.00
+rl 75 reward 0.142 task_reward 0.211 distinct_correct/group 1.31 all_correct_groups 0.01
+rl 100 reward 0.130 task_reward 0.172 distinct_correct/group 0.88 all_correct_groups 0.01
+rl 125 reward 0.101 task_reward 0.148 distinct_correct/group 0.84 all_correct_groups 0.00
+rl 150 reward 0.117 task_reward 0.164 distinct_correct/group 1.06 all_correct_groups 0.01
+rl 175 reward 0.128 task_reward 0.191 distinct_correct/group 1.16 all_correct_groups 0.01
+rl 200 reward 0.184 task_reward 0.254 distinct_correct/group 1.31 all_correct_groups 0.00
+rl 225 reward 0.145 task_reward 0.191 distinct_correct/group 0.94 all_correct_groups 0.01
+rl 250 reward 0.112 task_reward 0.145 distinct_correct/group 0.88 all_correct_groups 0.00
+rl 275 reward 0.130 task_reward 0.160 distinct_correct/group 0.72 all_correct_groups 0.00
+rl 300 reward 0.177 task_reward 0.230 distinct_correct/group 1.28 all_correct_groups 0.00
+rl 325 reward 0.142 task_reward 0.164 distinct_correct/group 0.69 all_correct_groups 0.01
+rl 350 reward 0.129 task_reward 0.176 distinct_correct/group 1.00 all_correct_groups 0.01
+rl 375 reward 0.122 task_reward 0.168 distinct_correct/group 0.91 all_correct_groups 0.00
+rl 399 reward 0.168 task_reward 0.199 distinct_correct/group 0.88 all_correct_groups 0.01
+[rl] heldout: p@1=0.129 p@2=0.217 p@4=0.335 p@8=0.467 p@16=0.593 p@32=0.700 p@64=0.782 p@128=0.844 p@256=0.888 p@512=0.917 | distinct=3.73 coverage=0.523 KL(U||P)=2.062 eff_sols=2.79 exact_p@1=0.128
+[rl] rl: p@1=0.140 p@2=0.231 p@4=0.348 p@8=0.479 p@16=0.605 p@32=0.709 p@64=0.785 p@128=0.842 p@256=0.887 p@512=0.925 | distinct=3.67 coverage=0.527 KL(U||P)=2.201 eff_sols=2.72 exact_p@1=0.138
+timing base_eval=0.4s rl=48.5s eval=21.5s total=70.4s rl_sample=15.2s rl_update=33.2s
+saved results/phase3_latin/unlikely_x4_s0.json

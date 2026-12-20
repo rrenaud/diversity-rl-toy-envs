@@ -1,0 +1,37 @@
+== lo rung (heldout); tuned KL 0.02
+  novelty      no KL pass@1 0.460 | Δpass@256 -0.021 ± 0.041   | Δcoverage +0.014 ± 0.059  
+  novelty      + KL  pass@1 0.432 | Δpass@256 -0.011 ± 0.004 * | Δcoverage -0.005 ± 0.005  
+  eigbase      no KL pass@1 0.449 | Δpass@256 -0.024 ± 0.019   | Δcoverage -0.034 ± 0.039  
+  eigbase      + KL  pass@1 0.441 | Δpass@256 +0.004 ± 0.015   | Δcoverage +0.025 ± 0.036  
+  eiggrad      no KL pass@1 0.447 | Δpass@256 -0.017 ± 0.014   | Δcoverage -0.005 ± 0.037  
+  eiggrad      + KL  pass@1 0.430 | Δpass@256 +0.003 ± 0.006   | Δcoverage +0.017 ± 0.009  
+  unlikely     no KL pass@1 0.454 | Δpass@256 -0.000 ± 0.016   | Δcoverage +0.025 ± 0.037  
+  unlikely     + KL  pass@1 0.430 | Δpass@256 -0.004 ± 0.004   | Δcoverage +0.007 ± 0.011  
+  fake         no KL pass@1 0.465 | Δpass@256 -0.003 ± 0.004   | Δcoverage +0.007 ± 0.005  
+  fake         + KL  pass@1 0.422 | Δpass@256 -0.002 ± 0.033   | Δcoverage -0.024 ± 0.092  
+  gdw          + KL  pass@1 0.444 | Δpass@256 +0.008 ± 0.027   | Δcoverage -0.010 ± 0.042  
+== mid rung (heldout); tuned KL 0.03
+  novelty      no KL pass@1 0.565 | Δpass@256 -0.001 ± 0.023   | Δcoverage +0.002 ± 0.063  
+  novelty      + KL  pass@1 0.545 | Δpass@256 -0.001 ± 0.001   | Δcoverage -0.002 ± 0.005  
+  novelty_core no KL pass@1 0.572 | Δpass@256 -0.002 ± 0.019   | Δcoverage +0.000 ± 0.049  
+  eigbase      no KL pass@1 0.578 | Δpass@256 +0.022 ± 0.015   | Δcoverage +0.075 ± 0.042  
+  eigbase      + KL  pass@1 0.552 | Δpass@256 -0.004 ± 0.003   | Δcoverage +0.016 ± 0.011  
+  eiggrad      no KL pass@1 0.557 | Δpass@256 -0.019 ± 0.009 * | Δcoverage -0.033 ± 0.036  
+  eiggrad      + KL  pass@1 0.549 | Δpass@256 +0.002 ± 0.005   | Δcoverage +0.004 ± 0.007  
+  unlikely     no KL pass@1 0.565 | Δpass@256 -0.012 ± 0.004 * | Δcoverage -0.022 ± 0.016  
+  unlikely     + KL  pass@1 0.547 | Δpass@256 -0.003 ± 0.005   | Δcoverage +0.008 ± 0.014  
+  fake         no KL pass@1 0.590 | Δpass@256 +0.027 ± 0.009 * | Δcoverage +0.067 ± 0.011 *
+  fake         + KL  pass@1 0.553 | Δpass@256 -0.008 ± 0.009   | Δcoverage -0.026 ± 0.020  
+  gdw          + KL  pass@1 0.561 | Δpass@256 -0.002 ± 0.004   | Δcoverage -0.021 ± 0.023  
+== hi rung (heldout); tuned KL 0.05
+  novelty      no KL pass@1 0.694 | Δpass@256 -0.010 ± 0.001 * | Δcoverage -0.030 ± 0.004 *
+  novelty      + KL  pass@1 0.690 | Δpass@256 -0.001 ± 0.001 * | Δcoverage -0.006 ± 0.011  
+  eigbase      no KL pass@1 0.713 | Δpass@256 -0.003 ± 0.003   | Δcoverage +0.019 ± 0.037  
+  eigbase      + KL  pass@1 0.691 | Δpass@256 -0.001 ± 0.002   | Δcoverage +0.004 ± 0.005  
+  eiggrad      no KL pass@1 0.706 | Δpass@256 -0.002 ± 0.003   | Δcoverage -0.012 ± 0.006 *
+  eiggrad      + KL  pass@1 0.688 | Δpass@256 -0.000 ± 0.001   | Δcoverage +0.001 ± 0.002  
+  unlikely     no KL pass@1 0.697 | Δpass@256 -0.006 ± 0.006   | Δcoverage -0.014 ± 0.015  
+  unlikely     + KL  pass@1 0.681 | Δpass@256 +0.001 ± 0.001   | Δcoverage -0.004 ± 0.002  
+  fake         no KL pass@1 0.727 | Δpass@256 +0.001 ± 0.007   | Δcoverage +0.046 ± 0.032  
+  fake         + KL  pass@1 0.711 | Δpass@256 -0.001 ± 0.001   | Δcoverage +0.011 ± 0.002 *
+  gdw          + KL  pass@1 0.716 | Δpass@256 -0.002 ± 0.001   | Δcoverage +0.003 ± 0.009  

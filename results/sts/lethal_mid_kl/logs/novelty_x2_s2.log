@@ -1,0 +1,23 @@
+env sts_puzzles {'data': 'envs/sts_puzzles/data/lethal_v1'} splits {'rl': 20000, 'heldout': 400, 'sft': 200000} params 0.67M device cuda
+loaded base checkpoints/sts/lethal_s2000.pt {'vocab': 241, 'max_len': 88, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 90}
+rl 0 reward 0.540 task_reward 0.352 distinct_correct/group 1.81 all_correct_groups 0.03
+rl 25 reward 0.598 task_reward 0.422 distinct_correct/group 1.31 all_correct_groups 0.07
+rl 50 reward 0.737 task_reward 0.531 distinct_correct/group 1.59 all_correct_groups 0.09
+rl 75 reward 0.705 task_reward 0.488 distinct_correct/group 1.50 all_correct_groups 0.10
+rl 100 reward 0.774 task_reward 0.559 distinct_correct/group 1.72 all_correct_groups 0.14
+rl 125 reward 0.621 task_reward 0.453 distinct_correct/group 1.25 all_correct_groups 0.16
+rl 150 reward 0.691 task_reward 0.500 distinct_correct/group 1.34 all_correct_groups 0.15
+rl 175 reward 0.650 task_reward 0.453 distinct_correct/group 1.34 all_correct_groups 0.14
+rl 200 reward 0.827 task_reward 0.605 distinct_correct/group 1.66 all_correct_groups 0.16
+rl 225 reward 0.561 task_reward 0.398 distinct_correct/group 1.19 all_correct_groups 0.17
+rl 250 reward 0.678 task_reward 0.500 distinct_correct/group 1.41 all_correct_groups 0.15
+rl 275 reward 0.700 task_reward 0.523 distinct_correct/group 1.41 all_correct_groups 0.20
+rl 300 reward 0.718 task_reward 0.500 distinct_correct/group 1.50 all_correct_groups 0.20
+rl 325 reward 0.747 task_reward 0.566 distinct_correct/group 1.50 all_correct_groups 0.19
+rl 350 reward 0.637 task_reward 0.473 distinct_correct/group 1.28 all_correct_groups 0.18
+rl 375 reward 0.779 task_reward 0.586 distinct_correct/group 1.56 all_correct_groups 0.17
+rl 399 reward 0.801 task_reward 0.605 distinct_correct/group 1.47 all_correct_groups 0.20
+[rl] heldout: p@1=0.553 p@2=0.684 p@4=0.780 p@8=0.848 p@16=0.892 p@32=0.918 p@64=0.937 p@128=0.953 p@256=0.966 p@512=0.978 | distinct=3.07 coverage=0.847 KL(U||P)=1.255 eff_sols=1.69 exact_p@1=0.486 cov_multiset=0.774 cov_seq=0.626 distinct1=0.038 distinct2=0.062 pad_rate=0.144 pair_edit=0.337
+[rl] rl: p@1=0.544 p@2=0.672 p@4=0.767 p@8=0.834 p@16=0.879 p@32=0.912 p@64=0.937 p@128=0.955 p@256=0.968 p@512=0.978 | distinct=2.95 coverage=0.841 KL(U||P)=1.398 eff_sols=1.66 exact_p@1=0.485 cov_multiset=0.774 cov_seq=0.607 distinct1=0.035 distinct2=0.069 pad_rate=0.113 pair_edit=0.320
+timing base_eval=0.5s rl=22.8s eval=26.1s total=49.4s rl_sample=7.8s rl_update=14.8s
+saved results/sts/lethal_mid_kl/novelty_x2_s2.json

@@ -1,0 +1,25 @@
+env latin {} splits {'heldout': 1024, 'rl': 20000, 'sft': 20000} params 0.80M device cuda
+loaded base checkpoints/tiny/latin/pass40.pt {'vocab': 14, 'max_len': 51, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 51}
+[base] heldout: p@1=0.399 p@2=0.604 p@4=0.796 p@8=0.921 p@16=0.977 p@32=0.995 p@64=0.999 p@128=1.000 p@256=1.000 p@512=1.000 | distinct=7.63 coverage=0.990 KL(U||P)=0.219 eff_sols=6.44 exact_p@1=0.400
+[base] rl: p@1=0.395 p@2=0.600 p@4=0.795 p@8=0.921 p@16=0.976 p@32=0.993 p@64=0.997 p@128=0.998 p@256=0.999 p@512=1.000 | distinct=7.75 coverage=0.990 KL(U||P)=0.236 eff_sols=6.42 exact_p@1=0.396
+rl 0 reward 0.446 task_reward 0.359 distinct_correct/group 2.09 all_correct_groups 0.00
+rl 25 reward 0.526 task_reward 0.445 distinct_correct/group 2.22 all_correct_groups 0.04
+rl 50 reward 0.536 task_reward 0.461 distinct_correct/group 2.16 all_correct_groups 0.05
+rl 75 reward 0.516 task_reward 0.434 distinct_correct/group 2.12 all_correct_groups 0.05
+rl 100 reward 0.595 task_reward 0.531 distinct_correct/group 2.06 all_correct_groups 0.09
+rl 125 reward 0.550 task_reward 0.469 distinct_correct/group 2.34 all_correct_groups 0.07
+rl 150 reward 0.539 task_reward 0.469 distinct_correct/group 2.12 all_correct_groups 0.07
+rl 175 reward 0.638 task_reward 0.570 distinct_correct/group 2.09 all_correct_groups 0.08
+rl 200 reward 0.562 task_reward 0.492 distinct_correct/group 2.16 all_correct_groups 0.07
+rl 225 reward 0.540 task_reward 0.484 distinct_correct/group 1.69 all_correct_groups 0.10
+rl 250 reward 0.474 task_reward 0.406 distinct_correct/group 1.81 all_correct_groups 0.09
+rl 275 reward 0.522 task_reward 0.465 distinct_correct/group 1.81 all_correct_groups 0.07
+rl 300 reward 0.606 task_reward 0.539 distinct_correct/group 2.16 all_correct_groups 0.10
+rl 325 reward 0.543 task_reward 0.473 distinct_correct/group 1.91 all_correct_groups 0.12
+rl 350 reward 0.495 task_reward 0.430 distinct_correct/group 1.91 all_correct_groups 0.09
+rl 375 reward 0.495 task_reward 0.430 distinct_correct/group 2.09 all_correct_groups 0.07
+rl 399 reward 0.577 task_reward 0.512 distinct_correct/group 2.03 all_correct_groups 0.08
+[rl] heldout: p@1=0.442 p@2=0.619 p@4=0.771 p@8=0.874 p@16=0.929 p@32=0.956 p@64=0.969 p@128=0.976 p@256=0.982 p@512=0.988 | distinct=5.88 coverage=0.797 KL(U||P)=1.483 eff_sols=3.65 exact_p@1=0.442
+[rl] rl: p@1=0.447 p@2=0.620 p@4=0.769 p@8=0.870 p@16=0.929 p@32=0.961 p@64=0.979 p@128=0.990 p@256=0.995 p@512=0.998 | distinct=6.00 coverage=0.797 KL(U||P)=1.485 eff_sols=3.71 exact_p@1=0.447
+timing base_eval=41.3s rl=28.6s eval=39.4s total=109.3s rl_sample=16.0s rl_update=12.4s
+saved results/phase4/latin_p40/eiggrad_s0.json

@@ -1,7 +1,7 @@
 {
 // Benchmarks page: everything below is computed from bench.json rows, so a data refresh needs no code change.
 const EXCLUDE = new Set(['softq']);
-const PALETTE = {novelty: '#0072B2', eigbase: '#009E73', eiggrad: '#56B4E9', unlikely: '#CC79A7',
+const PALETTE = {novelty_core: '#004D80', novelty: '#0072B2', eigbase: '#009E73', eiggrad: '#56B4E9', unlikely: '#CC79A7',
   fake: '#E69F00', gdw: '#D55E00', kl: '#8C7B6B'};
 const EXTRA = ['#7E57C2', '#00897B', '#C0CA33', '#5D4037', '#F06292'];
 const $ = id => document.getElementById(id);
@@ -16,6 +16,10 @@ const DEFAULT_HIDDEN_FAMILIES = new Set(['gdw', 'fake']);   // weakest methods e
 const SAVED = localStorage.getItem(HKEY);
 const hidden = new Set(JSON.parse(SAVED || '[]'));
 const shown = id => !hidden.has(id);
+// Baseline regime: 'tkl' = every method rerun on top of GRPO + tuned KL-to-base (the reference), 'plain' = no KL.
+const RKEY = 'divrl-bench-regime';
+let REG = localStorage.getItem(RKEY) || 'tkl';
+const refName = () => REG === 'tkl' ? 'GRPO + tuned KL' : 'GRPO';
 const TASK_SYMBOL = {graph_paths: 'circle', sat: 'square', subset: 'diamond', latin: 'triangle-up', queens: 'x'};
 
 function cssColor(v) {
@@ -46,7 +50,7 @@ function color(fam) {
   return EXTRA[famOrder.indexOf(fam) % EXTRA.length];
 }
 
-function rowsOf(task, base, method) { return groups.get(`${task}|${base}|${method}`) || []; }
+function rowsOf(task, base, method, reg = REG) { return groups.get(`${reg}|${task}|${base}|${method}`) || []; }
 function level(task, base, method, get) {
   const v = rowsOf(task, base, method).map(get);
   return {m: v.length ? mean(v) : NaN, se: se(v), n: v.length};
@@ -71,7 +75,7 @@ function prep() {
   groups = new Map();
   const mm = new Map();
   for (const r of RUNS) {
-    const k = `${r.task}|${r.base}|${r.method}`;
+    const k = `${r.regime || 'plain'}|${r.task}|${r.base}|${r.method}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(r);
     if (!mm.has(r.method)) mm.set(r.method, {method: r.method, family: r.family, weight: r.weight, label: methodLabel(r)});
@@ -96,7 +100,11 @@ function asOf(lastMod) {
 }
 
 function findings() {
-  // Plain-language summary: directions and rankings only; exact figures live in the tables and charts.
+  // Plain-language summary of the no-KL runs: directions and rankings only; exact figures live in the tables and charts.
+  const saved = REG; REG = 'plain';
+  try { findingsPlain(); } finally { REG = saved; }
+}
+function findingsPlain() {
   const out = [];
   const cov = r => r.coverage, p1 = pk(1);
   const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
@@ -207,18 +215,18 @@ function findingsDetailed() {
   for (const s of out) { const li = document.createElement('li'); li.textContent = s; ul.appendChild(li); }
 }
 
-const baseHd = bb => `${esc(bb.base)} · base pass@1 ${bb.passk[0].toFixed(2)}`;
+const baseHd = bb => `${esc(bb.base)} · base pass@1 ${bb.passk[0].toFixed(2)}${REG === 'tkl' && bb.tuned_kl !== undefined ? ` · tuned KL β=${bb.tuned_kl}` : ''}`;
 
 // ---------- leaderboard: every task, every base ----------
 const lbSort = {};   // per table "task|base" -> {id, dir}; default: coverage, biggest gain first
 function lbTable(t, b) {
   const M = metricDefs(), cov = M.find(m => m.id === 'coverage');
   const st = lbSort[`${t}|${b}`] || {id: 'coverage', dir: 1}, sm = M.find(m => m.id === st.id) || cov;
-  const head = `<thead><tr><th>Method</th><th>Seeds</th>${M.map(m => `<th class="sortable${m.id === sm.id ? (st.dir > 0 ? ' desc' : ' asc') : ''}" data-sort="${m.id}" data-t="${esc(t)}" data-b="${esc(b)}" tabindex="0" role="button" aria-sort="${m.id === sm.id ? (st.dir > 0 ? 'descending' : 'ascending') : 'none'}" title="Sort by change vs GRPO in ${esc(m.label)}">${esc(m.label)}</th>`).join('')}</tr></thead>`;
+  const head = `<thead><tr><th>Method</th><th>Seeds</th>${M.map(m => `<th class="sortable${m.id === sm.id ? (st.dir > 0 ? ' desc' : ' asc') : ''}" data-sort="${m.id}" data-t="${esc(t)}" data-b="${esc(b)}" tabindex="0" role="button" aria-sort="${m.id === sm.id ? (st.dir > 0 ? 'descending' : 'ascending') : 'none'}" title="Sort by change vs the baseline in ${esc(m.label)}">${esc(m.label)}</th>`).join('')}</tr></thead>`;
   const br = baseRec(t, b);
   const rows = [`<tr class="lvl"><td>Base model</td><td></td>${M.map(m => `<td>${fmtLvl(m, m.get(br))}</td>`).join('')}</tr>`];
   const g = rowsOf(t, b, 'grpo');
-  rows.push(`<tr class="lvl"><td>GRPO</td><td>${g.length}</td>${M.map(m => { const l = level(t, b, 'grpo', m.get); return `<td>${fmtLvl(m, l.m)}${isFinite(l.se) ? `<span class="se">±${fmtLvl(m, l.se)}</span>` : ''}</td>`; }).join('')}</tr>`);
+  rows.push(`<tr class="lvl"><td>${REG === 'tkl' ? `GRPO + tuned KL (β=${br.tuned_kl ?? '?'})` : 'GRPO'}</td><td>${g.length}</td>${M.map(m => { const l = level(t, b, 'grpo', m.get); return `<td>${fmtLvl(m, l.m)}${isFinite(l.se) ? `<span class="se">±${fmtLvl(m, l.se)}</span>` : ''}</td>`; }).join('')}</tr>`);
   // impact = change vs GRPO in the improving direction (lower KL is better)
   const imp = m => { const v = delta(t, b, m.method, sm.get).m; return isFinite(v) ? (sm.lower ? -v : v) : -Infinity; };
   const others = methodsAt(t, b).map(m => ({m, k: imp(m)})).sort((x, y) => st.dir * (y.k - x.k));
@@ -231,7 +239,7 @@ function lbTable(t, b) {
       return `<td class="${cls}">${fmtD(mt, d.m)}${isFinite(d.se) ? `<span class="se">±${fmtLvl(mt, d.se)}</span>` : ''}</td>`;
     }).join('')}</tr>`);
   }
-  if (!g.length) rows.push(`<tr><td colspan="${M.length + 2}">No GRPO runs for this base yet, so no deltas.</td></tr>`);
+  if (!g.length) rows.push(`<tr><td colspan="${M.length + 2}">No ${REG === 'tkl' ? 'tuned-KL' : 'GRPO'} runs for this base yet, so no deltas.</td></tr>`);
   return `<div class="scroll"><table class="stack">${head}<tbody>${rows.join('')}</tbody></table></div>`;
 }
 function wireLbSort() {
@@ -310,7 +318,7 @@ function bonusStrength() {
     if (fams.kl) panels.push({t, b, kind: 'kl', fams: [['kl', fams.kl]]});
   }
   $('bs-ctl').hidden = !panels.length;
-  if (!panels.length) { host.innerHTML = '<p class="empty">The bonus-strength sweep is still running: no ×2 / ×4 or KL-penalty runs are in the data yet.</p>'; delete host.dataset.k; return; }
+  if (!panels.length) { host.innerHTML = `<p class="empty">${REG === 'tkl' ? 'No ×2 / ×4 runs on top of the tuned KL for the methods shown. Switch the baseline to plain GRPO to see the full bonus-weight and KL-coefficient sweeps.' : 'No ×2 / ×4 or KL-penalty runs for the methods shown.'}</p>`; delete host.dataset.k; return; }
   const ids = panels.map(p => `bs-${p.t}-${p.b}-${p.kind}`);
   if (host.dataset.k !== ids.join()) {
     host.innerHTML = panels.map((p, i) => `<h3>${esc(tlabel(p.t))} · ${esc(p.b)}${p.kind === 'kl' ? ' · KL penalty' : ''}</h3><div class="plot" id="${esc(ids[i])}"></div>`).join('');
@@ -329,7 +337,7 @@ function bonusStrength() {
     const L = baseLayout();
     draw($(ids[i]), traces, baseLayout({
       xaxis: {...L.xaxis, type: 'log', tickvals: ws, ticktext: ws.map(w => p.kind === 'kl' ? String(w) : '×' + w), title: {text: p.kind === 'kl' ? 'KL coefficient β' : 'Bonus weight multiplier', font: L.xaxis.title.font}},
-      yaxis: {...L.yaxis, zeroline: true, title: {text: `Δ ${pts ? 'pass@1 (pts)' : 'coverage'} vs GRPO`, font: L.yaxis.title.font}}}));
+      yaxis: {...L.yaxis, zeroline: true, title: {text: `Δ ${pts ? 'pass@1 (pts)' : 'coverage'} vs ${refName()}`, font: L.yaxis.title.font}}}));
   });
 }
 
@@ -356,14 +364,14 @@ function passk() {
     }
     draw($(id), traces, baseLayout({
       xaxis: {...L.xaxis, type: 'log', tickvals: KS, ticktext: KS.map(String), title: {text: 'k (samples)', font: L.xaxis.title.font}},
-      yaxis: {...L.yaxis, zeroline: true, title: {text: 'Δ pass@k vs GRPO (pts)', font: L.yaxis.title.font}}}));
+      yaxis: {...L.yaxis, zeroline: true, title: {text: `Δ pass@k vs ${refName()} (pts)`, font: L.yaxis.title.font}}}));
   }
 }
 
 function famGroups() {
   const g = new Map();
   for (const m of methods) { if (!g.has(m.family)) g.set(m.family, []); g.get(m.family).push(m); }
-  return [...g.entries()].map(([fam, ms]) => ({fam, ms, label: ms[0].label.replace(/ ×\d+$| \(β=.*\)$/, '')}));
+  return [...g.entries()].map(([fam, ms]) => ({fam, ms, label: fam === 'grpo' ? refName() : ms[0].label.replace(/ ×\d+$| \(β=.*\)$/, '')}));
 }
 const variantLabel = m => m.family === 'kl' ? `β=${m.weight}` : `×${m.weight}`;
 function chips() {
@@ -378,6 +386,14 @@ function chips() {
   $('chips').innerHTML = base + groups.join('') + '<span class="chipctl"><button type="button" data-all="1">All</button><button type="button" data-all="0">None</button></span>';
 }
 function refresh() { localStorage.setItem(HKEY, JSON.stringify([...hidden])); chips(); leaderboard(); plotsAll(); }
+function setRegime(r) {
+  REG = r; localStorage.setItem(RKEY, r);
+  for (const x of $('regime').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.r === r));
+  for (const id of ['bq-plots', 'bs-plots', 'pk-host']) delete $(id).dataset.k;
+  for (const el of document.querySelectorAll('.refname')) el.textContent = refName();
+  $('findings-tkl').hidden = r !== 'tkl'; $('findings').hidden = r === 'tkl';
+  refresh();
+}
 function wireChips() {
   let clickT = 0;
   const famMs = fam => methods.filter(m => m.family === fam).map(m => m.method);
@@ -400,7 +416,45 @@ function wireChips() {
   });
 }
 
-function plotsAll() { baseQuality(); bonusStrength(); passk(); tkDraw(); }
+function plotsAll() { baseQuality(); bonusStrength(); passk(); frontier(); tkDraw(); }
+
+// ---------- matched pass@1: methods on the tuned KL vs the KL-coefficient frontier (always the tuned-KL regime) ----------
+const FR = () => D.frontier || [];
+function frGap(f, method) {
+  const g = f.gaps[method]; return g && g.length ? {m: mean(g), se: se(g), n: g.length} : {m: NaN, se: NaN, n: 0};
+}
+function frTable() {
+  const fs = FR(), cols = methods.filter(m => m.weight === 1 && m.family !== 'grpo' && m.family !== 'kl' && shown(m.method) && fs.some(f => f.gaps[m.method]));
+  const head = `<thead><tr><th>Task · base</th><th>Tuned β</th>${cols.map(m => `<th>${esc(m.label)}</th>`).join('')}</tr></thead>`;
+  const rows = taskIds().flatMap(t => basesByTask[t].map(bb => fs.find(f => f.task === t && f.base === bb.base)).filter(Boolean)).map(f =>
+    `<tr><td>${esc(tlabel(f.task))} · ${esc(f.base)}</td><td>${f.tuned_kl}</td>${cols.map(m => {
+      const d = frGap(f, m.method);
+      if (!d.n) return '<td>—</td>';
+      const cls = isFinite(d.se) && d.se > 0 && Math.abs(d.m) >= 3 * d.se ? (d.m > 0 ? 'up' : 'down') : '';
+      return `<td class="${cls}">${fmtD({}, d.m)}${isFinite(d.se) ? `<span class="se">±${d.se.toFixed(3)}</span>` : ''}</td>`;
+    }).join('')}</tr>`);
+  $('fr-table').innerHTML = `<div class="scroll"><table class="stack">${head}<tbody>${rows.join('')}</tbody></table></div>`;
+}
+function frPlot() {
+  const sel = $('fr-base'), f = FR().find(x => `${x.task}|${x.base}` === sel.value); if (!f) return;
+  const L = baseLayout(), mute = cssColor('--mute'), p1 = pk(1), cov = r => r.coverage;
+  const traces = [
+    {x: f.eff.map(p => p[0] * 100), y: f.eff.map(p => p[1]), name: 'KL frontier', mode: 'lines', line: {color: mute, width: 1.5, dash: 'dash'}, hoverinfo: 'skip'},
+    {x: f.grid.map(g => g[1] * 100), y: f.grid.map(g => g[2]), name: 'GRPO + KL grid', mode: 'markers+text', text: f.grid.map(g => 'β=' + g[0]),
+      textposition: 'top center', textfont: {size: 10, color: mute}, marker: {size: 8, color: color('kl'), symbol: f.grid.map(g => g[0] === f.tuned_kl ? 'star' : 'circle'), line: {width: 0}},
+      hovertemplate: 'GRPO + KL %{text}<br>pass@1 %{x:.1f}<br>coverage %{y:.3f}<extra></extra>'}];
+  for (const m of methods.filter(m => m.family !== 'grpo' && m.family !== 'kl' && shown(m.method) && f.gaps[m.method])) {
+    const a = level(f.task, f.base, m.method, p1), c = level(f.task, f.base, m.method, cov), g = frGap(f, m.method);
+    traces.push({x: [a.m], y: [c.m], name: m.label, mode: 'markers', marker: {size: 10, color: color(m.family), symbol: m.weight === 1 ? 'circle' : 'circle-open', line: {width: 1.5, color: color(m.family)}},
+      error_x: {type: 'data', array: [isFinite(a.se) ? a.se : 0], thickness: 1, width: 2, color: color(m.family)},
+      error_y: {type: 'data', array: [isFinite(c.se) ? c.se : 0], thickness: 1, width: 2, color: color(m.family)},
+      hovertemplate: `${esc(m.label)} on β=${f.tuned_kl}<br>pass@1 %{x:.1f}<br>coverage %{y:.3f}<br>gap above frontier ${fmtD({}, g.m)} ± ${isFinite(g.se) ? g.se.toFixed(3) : '—'}<extra></extra>`});
+  }
+  draw($('fr-plot'), traces, baseLayout({height: 420,
+    xaxis: {...L.xaxis, title: {text: 'Held-out pass@1 (%)', font: L.xaxis.title.font}},
+    yaxis: {...L.yaxis, title: {text: 'Coverage', font: L.yaxis.title.font}}}));
+}
+function frontier() { if (!FR().length) return; frTable(); frPlot(); }
 // Methods section: tint each algorithm with the color its lines have in the charts.
 function paintAlgos() {
   for (const el of document.querySelectorAll('#methods [data-fam]')) {
@@ -499,6 +553,14 @@ async function boot() {
   paintAlgos();
   asOf(res.headers.get('Last-Modified'));
   findings();
+  $('fr-base').innerHTML = taskIds().flatMap(t => basesByTask[t].filter(bb => FR().some(f => f.task === t && f.base === bb.base))
+    .map(bb => `<option value="${esc(t)}|${esc(bb.base)}">${esc(tlabel(t))} · ${esc(bb.base)} (β=${bb.tuned_kl})</option>`)).join('');
+  $('fr-base').value = 'queens|p41';
+  $('fr-base').addEventListener('change', frPlot);
+  $('regime').addEventListener('click', e => { const b = e.target.closest('button[data-r]'); if (b && b.dataset.r !== REG) setRegime(b.dataset.r); });
+  for (const x of $('regime').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.r === REG));
+  for (const el of document.querySelectorAll('.refname')) el.textContent = refName();
+  $('findings-tkl').hidden = REG !== 'tkl'; $('findings').hidden = REG === 'tkl';
   $('bq-metric').innerHTML = bqMetrics().map(m => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
   chips(); wireChips(); wireLbSort();
   leaderboard();

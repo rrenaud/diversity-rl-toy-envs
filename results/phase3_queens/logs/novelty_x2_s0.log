@@ -1,0 +1,23 @@
+env queens {} splits {'heldout': 1024, 'rl': 1432, 'sft': 1432} params 0.80M device cuda
+loaded base checkpoints/tiny/queens/pass15.pt {'vocab': 24, 'max_len': 21, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 21}
+rl 0 reward 0.272 task_reward 0.180 distinct_correct/group 1.06 all_correct_groups 0.00
+rl 25 reward 0.250 task_reward 0.207 distinct_correct/group 0.66 all_correct_groups 0.00
+rl 50 reward 0.253 task_reward 0.191 distinct_correct/group 0.78 all_correct_groups 0.01
+rl 75 reward 0.214 task_reward 0.160 distinct_correct/group 0.75 all_correct_groups 0.02
+rl 100 reward 0.294 task_reward 0.246 distinct_correct/group 0.66 all_correct_groups 0.02
+rl 125 reward 0.177 task_reward 0.160 distinct_correct/group 0.38 all_correct_groups 0.04
+rl 150 reward 0.300 task_reward 0.234 distinct_correct/group 0.88 all_correct_groups 0.04
+rl 175 reward 0.331 task_reward 0.289 distinct_correct/group 0.78 all_correct_groups 0.05
+rl 200 reward 0.347 task_reward 0.309 distinct_correct/group 0.72 all_correct_groups 0.06
+rl 225 reward 0.262 task_reward 0.195 distinct_correct/group 0.75 all_correct_groups 0.06
+rl 250 reward 0.394 task_reward 0.320 distinct_correct/group 0.91 all_correct_groups 0.07
+rl 275 reward 0.488 task_reward 0.395 distinct_correct/group 1.06 all_correct_groups 0.08
+rl 300 reward 0.241 task_reward 0.215 distinct_correct/group 0.50 all_correct_groups 0.06
+rl 325 reward 0.312 task_reward 0.301 distinct_correct/group 0.50 all_correct_groups 0.10
+rl 350 reward 0.343 task_reward 0.301 distinct_correct/group 0.69 all_correct_groups 0.11
+rl 375 reward 0.362 task_reward 0.324 distinct_correct/group 0.78 all_correct_groups 0.10
+rl 399 reward 0.308 task_reward 0.289 distinct_correct/group 0.50 all_correct_groups 0.10
+[rl] heldout: p@1=0.209 p@2=0.287 p@4=0.365 p@8=0.438 p@16=0.509 p@32=0.579 p@64=0.647 p@128=0.709 p@256=0.765 p@512=0.818 | distinct=1.95 coverage=0.194 KL(U||P)=6.935 eff_sols=1.79 exact_p@1=0.209
+[rl] rl: p@1=0.342 p@2=0.422 p@4=0.489 p@8=0.547 p@16=0.598 p@32=0.647 p@64=0.694 p@128=0.739 p@256=0.779 p@512=0.815 | distinct=1.97 coverage=0.224 KL(U||P)=6.656 eff_sols=1.70 exact_p@1=0.343
+timing base_eval=0.3s rl=13.7s eval=13.0s total=27.0s rl_sample=6.2s rl_update=7.3s
+saved results/phase3_queens/novelty_x2_s0.json
