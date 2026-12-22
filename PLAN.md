@@ -122,6 +122,12 @@ methods.
 - Phase 3 (4 environments × 7 methods × 3 seeds = 84 runs): about 14 CPU-hours. On the 4090,
   probably 1–2 hours, since these models are tiny and the work is dominated by Python overhead.
 
+## Memorization due diligence
+
+RL-split pass@1 runs 17–38 points above held-out on the small-pool bases (progsyn, queens, graph). Plan:
+[PLAN_memorization.md](PLAN_memorization.md) (validation split for KL selection, gap column, pool-size robustness;
+progsyn first).
+
 ## Open questions
 
 - Does a 1M model learn 3-SAT beyond 8 variables with a chain-of-thought format (for example, emitting
@@ -130,3 +136,7 @@ methods.
   They don't saturate at the base model's diversity the way distinct paths did on the strong graph base.
 - Should the env set include one task with syntactic aliasing on purpose (Countdown-style), to test
   whether the bonuses can be gamed?
+  Partly answered by `envs/progsyn` (programs vs the functions they compute): the syntactic novelty bonus
+  does buy redundant spellings (+0.85 spellings per function), yet it still beats the semantic bonus on
+  semantic coverage at weight 0.5 (3 seeds, plain GRPO). On GRPO + tuned KL (0.05, picked on val) that lead is gone: the
+  two add about the same semantic coverage, and only the syntactic bonus still buys spellings.
