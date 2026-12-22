@@ -154,6 +154,7 @@ class RL:
         self.hist = defaultdict(Counter)   # UCB: per-problem solution visit counts
         self.emb_mu = None
         self.log = {"rl_curve": [], "frac_all_correct": [], "timing": Counter()}
+        self.draws = Counter()             # times each RL problem was drawn (memorization diagnostics)
 
     @staticmethod
     def group_norm(r):
@@ -202,6 +203,7 @@ class RL:
         G, tm = a.group, self.log["timing"]
         t0 = time.time()
         probs = random.sample(env.splits["rl"], a.rl_prompts)
+        self.draws.update(probs)
         problems = [q for q in probs for _ in range(G)]
         prompts, stop = prompts_tensor(env, problems, model.device)
         sampler = self.base_model if (a.algo == "q" and a.offpolicy) else model
@@ -339,6 +341,9 @@ def main():
     results["rl"] = full_eval(model, env, args, "rl")
     t3 = time.time()
     results.update({k: v for k, v in rl.log.items() if k != "timing"})
+    # draws per problem of the "rl" eval split (its first max_eval_problems), aligned with results["rl"]["rl"]
+    results["rl_draws"] = [rl.draws[q] for q in env.splits["rl"][: args.max_eval_problems]]
+    results["rl_pool"] = len(env.splits["rl"])
     results["timing"] = {"base_eval": t1 - t0, "rl": t2 - t1, "eval": t3 - t2, "total": t3 - t_start,
                          **{f"rl_{k}": v for k, v in rl.log["timing"].items()}}
     print("timing " + " ".join(f"{k}={v:.1f}s" for k, v in results["timing"].items()), flush=True)

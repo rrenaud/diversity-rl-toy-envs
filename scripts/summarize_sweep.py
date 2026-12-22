@@ -24,6 +24,14 @@ def pk(c, n, k):
     return o
 
 
+def gap(run, n):
+    """Memorization gap: pass@1 on the RL (training) split minus pass@1 held-out, for one run's RL-trained model."""
+    r = run["rl"]
+    if "rl" not in r or "heldout" not in r:
+        return np.nan
+    return pk(r["rl"]["correct"], n, 1).mean() - pk(r["heldout"]["correct"], n, 1).mean()
+
+
 def metrics(d, n, mask):
     c = np.array(d["correct"])
     out = {"pass@1": pk(c, n, 1).mean()}
@@ -73,9 +81,12 @@ def main():
                 mask = (cb >= thr) & (np.array(ref[s]["rl"][split]["correct"]) >= thr) & \
                        (np.array(r["rl"][split]["correct"]) >= thr)
                 per_seed[s] = (metrics(r["rl"][split], n, mask), metrics(ref[s]["rl"][split], n, mask))
+                per_seed[s][0]["gap"], per_seed[s][1]["gap"] = gap(r, n), gap(ref[s], n)
             table[name] = per_seed
         bmask = cb >= thr
         bm = metrics(base, n, bmask)
+        bm["gap"] = (pk(any_run["base"]["rl"]["correct"], n, 1).mean() - pk(any_run["base"]["heldout"]["correct"], n, 1).mean()
+                     if "rl" in any_run["base"] and "heldout" in any_run["base"] else np.nan)
         cols = list(bm.keys())
         md += [f"## {split} ({len(cb)} problems)", "",
                "| Method | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|",
@@ -104,7 +115,8 @@ def main():
            f"distinct|acc = same, on problems where base, {a.ref} and the method each have ≥ n/4 correct "
            "(base row: base ≥ n/4 only); coverage = fraction of the full solution set sampled; KL(U||P) = KL "
            "from uniform over valid solutions to the model renormalized on them (exact, lower = more "
-           "uniform); eff. sols = exp(entropy) of that renormalized distribution.", ""]
+           "uniform); eff. sols = exp(entropy) of that renormalized distribution; gap = pass@1 on the RL (training) "
+           "split minus held-out pass@1 of the same model (memorization; same value in every split's table).", ""]
     open(os.path.join(a.dir, "summary.md"), "w").write("\n".join(md) + "\n")
     print("\n".join(md))
 
