@@ -1,0 +1,6 @@
+env progsyn {} splits {'sft': 2147, 'rl': 1074, 'heldout': 1074, 'programs': 204105, 'functions': 1788, 'distance': 'syn', 'sft_dist': 'program'} params 0.60M device cuda
+sft 0 loss 2.887 (0s)
+sft 299 loss 1.316 (1s)
+[base] heldout: p@1=0.000 p@2=0.000 p@4=0.000 p@8=0.000 p@16=0.000 | distinct=0.00 coverage=0.000 KL(U||P)=0.390 eff_sols=4.24 exact_p@1=0.004 gen_p@1=0.000 gen_p@16=0.000 spell_per_func=nan syn_cov=0.000 syn_kl=0.328
+[base] rl: p@1=0.009 p@2=0.019 p@4=0.037 p@8=0.075 p@16=0.150 | distinct=0.15 coverage=0.022 KL(U||P)=0.505 eff_sols=3.29 exact_p@1=0.004 gen_p@1=0.000 gen_p@16=0.000 spell_per_func=1.000 syn_cov=0.002 syn_kl=0.449
+sft_only: base ready

@@ -51,6 +51,20 @@ STS_RUNGS = {"lo": 750, "mid": 2000, "hi": 8000}   # held-out pass@1 0.155 / 0.2
 STS_COMMON = ("--env sts_puzzles --data " + STS_DATA +
               " --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/sts/lethal_s{}.pt")
 
+# Program synthesis (envs/progsyn). "progsyn_p08_0.6m" = the original script's 8k-step base (d128/L3, SFT split only,
+# cosine LR), converted. Ladder p15/p32/p46 (checkpoints big_s<N>): d256/L6 trained with --sft_pool all (every valid spec outside
+# the RL / held-out splits) for N steps (scripts/progsyn_ladder.sh); the old recipe plateaus at ~12% pass@1.
+# "novelty" = syntactic distance (token edit, like the other envs' raw strings); "novelty_sem" = semantic
+# (outputs off the spec). Canonical solution = function, so coverage / KL are semantic.
+PROGSYN_COMMON = "--env progsyn --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt {}"
+PROGSYN_LADDER = [8000, 24000, 64000]   # held-out pass@1 0.146 / 0.320 / 0.457 (96k: 0.461, the plateau)
+# Base name = progsyn_p<held-out pass@1 %>_<params>: (name, checkpoint, results dir).
+PROGSYN_RUNGS = [("progsyn_p08_0.6m", "base_s8k"), ("progsyn_p15_4.8m", "big_s8000"),
+                 ("progsyn_p32_4.8m", "big_s24000"), ("progsyn_p46_4.8m", "big_s64000")]
+PROGSYN_BASES = [(n, PROGSYN_COMMON.format(f"checkpoints/progsyn/{ck}.pt"), f"results/progsyn/{n[len('progsyn_'):]}")
+                 for n, ck in PROGSYN_RUNGS]
+PROGSYN_METHODS = {**PHASE1_METHODS, "novelty_sem": "--novelty 0.5 --distance sem", "gdw": "--grad_div 1.0"}
+
 # Baseline = GRPO + tuned KL-to-base (always). Grid per base; scripts/pick_kl.py picks one on the RL split and
 # writes <dir>/tuned_kl.json; the "*_onkl" sweeps then run each method with that KL on top.
 KL_GRID = {f"kl{v:g}": f"--kl_base {v:g}" for v in [0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.5, 1.0]}
@@ -83,6 +97,7 @@ TUNEDKL_BASES = (
     + [(f"graph_s{n}", GRAPH_WEAK.replace("--sft_steps 1500", f"--sft_steps {n}").replace("checkpoints/weak0.pt", f"checkpoints/graph/weak_s{n}.pt"),
         f"results/phase6/graph_s{n}") for n in GRAPH_LADDER]
     + [(f"sts_{r}", STS_COMMON.format(n), f"results/sts/lethal_{r}") for r, n in STS_RUNGS.items()]
+    + PROGSYN_BASES
 )
 
 # Benchmark suites (Dec 20, scripts/env_value.py -> results/env_value.md). CORE: the bases that separate methods on
@@ -148,12 +163,22 @@ SWEEPS = {
     # Tuned-KL baseline for every base in the project (TUNEDKL_BASES): kl_<name> grid, then onkl_<name>
     **{f"kl_{n}": dict(common=c, methods=KL_GRID, seeds=[0, 1, 2], out=o) for n, c, o in TUNEDKL_BASES},
     **{f"onkl_{n}": onkl(c, o) for n, c, o in TUNEDKL_BASES},
+    # progsyn: parity with the original script's single-seed runs (results/progsyn_*.json on progsyn-env); then per
+    # base: progsyn_p1_<name> = all methods on plain GRPO; kl_<name> / onkl_<name> from TUNEDKL_BASES, plus
+    # onkl_sem_<name> (novelty_sem on the tuned KL). scripts/progsyn_gpu.sh runs the lot.
+    "parity_progsyn": dict(common=PROGSYN_BASES[0][1], methods={"grpo": "", "novelty": "--novelty 0.5",
+                                                               "novelty_sem": "--novelty 0.5 --distance sem",
+                                                               "kl0.05": "--kl_base 0.05"},
+                           seeds=[0, 1, 2], out="results/progsyn/p08_0.6m"),
+    **{f"p1_{n}": dict(common=c, methods=PROGSYN_METHODS, seeds=[0, 1, 2], out=o) for n, c, o in PROGSYN_BASES},
+    **{f"onkl_sem_{n}": onkl(c, o, {"novelty_sem": "--novelty 0.5 --distance sem"}) for n, c, o in PROGSYN_BASES},
     "sts_softq_scale": dict(common=STS_COMMON.format(STS_RUNGS["mid"]),
                             methods={f"softq_r{q}": f"--algo q --soft_q --q_reward {q}.0" for q in (1, 3, 6)},
                             seeds=[0], out="results/sts/lethal_mid"),
     "phase3_graph_softq": dict(common=GRAPH_WEAK, methods={"softq": PHASE3_METHODS["softq"]}, seeds=[0, 1, 2],
                                out="results/phase1_graph_weak"),
 }
+
 
 
 def main():
