@@ -81,4 +81,7 @@ def make_env(name, seed, **cfg):
     if name == "sts_puzzles":
         from envs.sts_puzzles.env import StsPuzzles
         return StsPuzzles(seed=seed, **cfg)
+    if name == "progsyn":
+        from envs.progsyn.env import ProgSyn
+        return ProgSyn(seed=seed, **cfg)
     raise ValueError(f"unknown env {name}")
