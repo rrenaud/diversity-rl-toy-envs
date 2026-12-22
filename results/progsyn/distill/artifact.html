@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progsyn distillation data</title>
+<meta name="claude:search" content="A research results page on distilling a 4.75M-parameter program-synthesis model into a 0.6M student. A line chart shows held-out pass@1 against training steps for ground-truth SFT and four distillation variants, with the teacher as a reference line. Bars compare three kinds of extra data, followed by takeaways and caveats. Also known as knowledge distillation learning curves.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a5259,#a3acb4);--red:#e8251a;--rule:light-dark(#b9c1c8,#39414a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0 0 14px}
+h1{font-size:clamp(30px,4.6vw,48px);max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,30px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--panel)}
+.lede{max-width:68ch;color:var(--mute);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.chart{background:var(--bg);padding:14px 10px 8px}
+svg{display:block;width:100%;height:360px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:6px;padding-inline:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:18px;height:3px;display:inline-block}
+.fig{border-top:4px solid var(--ink);padding-top:10px;margin-bottom:22px}
+.fig b{display:block;font:600 clamp(40px,6vw,64px)/1 "Inter Tight",Inter,sans-serif}
+.fig b.r{color:var(--red)}
+.fig p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.bars{display:grid;gap:22px}
+.row h3{font-size:17px;margin:0 0 6px}
+.row p{margin:6px 0 0;color:var(--mute);font-size:15px;max-width:70ch}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font-size:14px;margin:4px 0}
+.track{background:var(--panel);height:22px;position:relative}
+.fill{height:100%;background:var(--ink)}
+.fill.r{background:var(--red)}
+.track em{position:absolute;right:6px;top:1px;font-style:normal;font-weight:600;font-size:13px}
+.tline{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mute)}
+ol{padding-left:1.2em;max-width:76ch}li{margin-bottom:10px}
+.note{font-size:14px;color:var(--mute);max-width:76ch}
+code{font-size:14px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<section class="band top"><div class="in">
+<h1>A 0.6M student gains from more prompts, not from more teacher samples</h1>
+<p class="lede">Progsyn, mod-7 DSL. Teacher: d256/L6, 4.75M params, held-out pass@1 0.461. Student: d128/L3, 0.6M params, fresh init, 64k steps, batch 128. One seed per condition, 400 held-out specs × 512 samples.</p>
+<div class="grid">
+<div class="chart"><svg id="c" role="img" aria-label="Held-out pass@1 versus training steps for five training conditions, with the teacher at 0.461"></svg><div class="legend" id="lg"></div></div>
+<div>
+<div class="fig"><b>0.133 → 0.232</b><p>Ground-truth SFT, SFT split (2,150 specs) → all 8,826 specs outside RL and held-out. The only big jump.</p></div>
+<div class="fig"><b>0.258</b><p>Best student: token-level KD on ground-truth programs, 64k steps.</p></div>
+<div class="fig"><b class="r">0.461</b><p>Teacher. About 0.2 remains, which looks like a capacity gap.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Three kinds of extra data, held-out pass@1 at 64k steps</h2>
+<div class="bars" id="bars"></div>
+<p class="note">The grey tick on each bar is the teacher (0.461). Checkpoint-to-checkpoint wiggle within one run is about ±0.02, so differences under about 0.03 are unresolved.</p>
+</div></section>
+
+<section class="band top"><div class="in">
+<h2>What it means</h2>
+<ol>
+<li><b>Prompts are the data that mattered.</b> Widening the prompt pool nearly doubled pass@1 for plain SFT. Adding the 1,074 RL-split specs, labeled only by the teacher, added another 0.01–0.03.</li>
+<li><b>Unlimited teacher labels on the same prompts did little after 32k steps.</b> Every batch draws fresh teacher samples, yet sequence-KD stalls at 0.21 from 48k and token-KD creeps from 0.213 to 0.237 between 32k and 64k.</li>
+<li><b>The gain from teacher-labeled RL specs is not from correct labels.</b> On those specs only 44% of teacher samples are correct, yet sequence-KD still improved. It seems to come from seeing more of the spec distribution.</li>
+<li><b>Token-level KD learns about 1.5× faster early</b> (0.140–0.144 vs 0.119 at 8k), so its late creep may be slower convergence, not a data limit.</li>
+<li><b>Prompts are nearly exhausted.</b> About 9,900 valid specs exist outside held-out, and the wide pool already uses 8,826. More data means the RL split (done) or relaxing the 3,000-program filter.</li>
+</ol>
+<h2 style="margin-top:28px">Next test: capacity versus data</h2>
+<p class="lede" style="color:inherit">Train ~1.2M and ~2.4M students on identical data with plain SFT and token-KD (the capacity ladder in <code>PLAN_distillation.md</code>). If the 0.6M curve stays flat while larger students keep climbing, the limit is capacity.</p>
+<p class="note">Source: <code>results/progsyn/distill/table.md</code> and <code>REPORT.md</code>, progsyn-port worktree. Every student keeps pass@512 0.98–1.00 and semantic coverage 0.70–0.76, so no condition collapses diversity.</p>
+</div></section>
+
+<script>
+{
+const S=[8,16,24,32,48,64];
+const C=[
+ {n:"GT SFT, SFT split only",c:"var(--mute)",d:"4 4",y:[.080,.099,.119,.115,.124,.133]},
+ {n:"GT SFT, wide pool",c:"var(--ink)",y:[.119,.169,.189,.213,.234,.232]},
+ {n:"Token-KD on GT programs",c:"var(--red)",y:[.144,.199,.214,.220,.236,.258]},
+ {n:"Token-KD on teacher samples",c:"#2f7fd1",y:[.140,.193,.201,.213,.221,.237]},
+ {n:"Seq-KD on teacher samples",c:"#8c6d1f",y:[.108,.165,.179,.190,.214,.213]},
+ {n:"Seq-KD + RL specs",c:"#8c6d1f",d:"2 3",y:[.115,.174,.206,.213,.224,.243]}
+];
+const svg=document.getElementById('c');
+document.getElementById('lg').innerHTML=C.map(s=>`<span><i style="background:${s.c}${s.d?';opacity:.7':''}"></i>${s.n}</span>`).join('')+`<span><i style="background:var(--mute);height:1px"></i>Teacher 0.461</span>`;
+function draw(){
+ const W=svg.clientWidth,H=360,l=44,r=14,t=14,b=34,ym=.5;
+ const x=s=>l+(s-0)/(64)*(W-l-r),y=v=>t+(1-v/ym)*(H-t-b);
+ let g='';
+ for(const v of [0,.1,.2,.3,.4,.5])g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toFixed(1)}</text>`;
+ for(const s of S)g+=`<text x="${x(s)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mute)">${s}k</text>`;
+ g+=`<line x1="${l}" x2="${W-r}" y1="${y(.461)}" y2="${y(.461)}" stroke="var(--mute)" stroke-width="1.5"/><text x="${W-r}" y="${y(.461)-6}" text-anchor="end" font-size="13" fill="var(--mute)">teacher 0.461</text>`;
+ for(const s of C){
+  const p=s.y.map((v,i)=>`${x(S[i])},${y(v)}`).join(' ');
+  g+=`<polyline points="${p}" fill="none" stroke="${s.c}" stroke-width="${s.c.includes('red')?3:2}" ${s.d?`stroke-dasharray="${s.d}"`:''}/>`;
+  g+=s.y.map((v,i)=>`<circle cx="${x(S[i])}" cy="${y(v)}" r="2.5" fill="${s.c}"/>`).join('');
+ }
+ g+=`<text x="${l}" y="${H-1}" font-size="12" fill="var(--mute)">training steps; y = held-out pass@1</text>`;
+ svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+const B=[
+ {h:"More prompts, ground-truth labels (plain SFT)",p:"SFT split (2,150 specs) → all 8,826 specs outside RL and held-out.",r:[["SFT split",.133],["wide pool",.232,1]]},
+ {h:"More teacher samples on the same prompts",p:"Fresh teacher samples every batch, so labels never run out. Shown: token-KD at 32k vs 64k steps; seq-KD is flat at 0.21 from 48k.",r:[["32k steps",.213],["64k steps",.237,1]]},
+ {h:"More prompts, teacher labels only (+1,074 RL specs, +12%)",p:"Only 44% of the teacher's samples on these specs are correct.",r:[["seq-KD",.213],["seq-KD + RL",.243,1],["token-KD",.237],["token-KD + RL",.249,1]]}
+];
+document.getElementById('bars').innerHTML=B.map(b=>`<div class="row"><h3>${b.h}</h3>${b.r.map(([k,v,hi])=>`<div class="bar"><span>${k}</span><div class="track"><div class="fill${hi?' r':''}" style="width:${v/.5*100}%"></div><div class="tline" style="left:${.461/.5*100}%"></div><em>${v.toFixed(3)}</em></div></div>`).join('')}<p>${b.p}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

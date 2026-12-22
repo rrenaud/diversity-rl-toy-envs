@@ -1,0 +1,86 @@
+mode tokkd pool all+rl (9900 specs) student 0.60M teacher 256/L6 device cuda
+distill 0 loss 2.4058 (0s)
+distill 1000 loss 0.6741 (37s)
+distill 2000 loss 0.5731 (75s)
+distill 3000 loss 0.4787 (112s)
+distill 4000 loss 0.4103 (149s)
+distill 5000 loss 0.3869 (187s)
+distill 6000 loss 0.3536 (224s)
+distill 7000 loss 0.3361 (261s)
+saved checkpoints/progsyn/distill/tokkd_rl_s8000.pt
+distill 8000 loss 0.2850 (299s)
+distill 9000 loss 0.2763 (336s)
+distill 10000 loss 0.2950 (373s)
+distill 11000 loss 0.2556 (411s)
+distill 12000 loss 0.2441 (448s)
+distill 13000 loss 0.2224 (485s)
+distill 14000 loss 0.2415 (523s)
+distill 15000 loss 0.2261 (560s)
+saved checkpoints/progsyn/distill/tokkd_rl_s16000.pt
+distill 16000 loss 0.2145 (598s)
+distill 17000 loss 0.2283 (635s)
+distill 18000 loss 0.1956 (672s)
+distill 19000 loss 0.1916 (709s)
+distill 20000 loss 0.2074 (743s)
+distill 21000 loss 0.1783 (776s)
+distill 22000 loss 0.1725 (809s)
+distill 23000 loss 0.1991 (842s)
+saved checkpoints/progsyn/distill/tokkd_rl_s24000.pt
+distill 24000 loss 0.1764 (874s)
+distill 25000 loss 0.1823 (907s)
+distill 26000 loss 0.1674 (940s)
+distill 27000 loss 0.1465 (973s)
+distill 28000 loss 0.1343 (1005s)
+distill 29000 loss 0.1293 (1038s)
+distill 30000 loss 0.1554 (1071s)
+distill 31000 loss 0.1342 (1104s)
+saved checkpoints/progsyn/distill/tokkd_rl_s32000.pt
+distill 32000 loss 0.1559 (1136s)
+distill 33000 loss 0.1249 (1168s)
+distill 34000 loss 0.1345 (1200s)
+distill 35000 loss 0.1485 (1232s)
+distill 36000 loss 0.1318 (1263s)
+distill 37000 loss 0.1552 (1291s)
+distill 38000 loss 0.1288 (1319s)
+distill 39000 loss 0.1361 (1347s)
+distill 40000 loss 0.1485 (1375s)
+distill 41000 loss 0.1327 (1403s)
+distill 42000 loss 0.1152 (1431s)
+distill 43000 loss 0.1301 (1459s)
+distill 44000 loss 0.1145 (1487s)
+distill 45000 loss 0.1041 (1515s)
+distill 46000 loss 0.1101 (1543s)
+distill 47000 loss 0.1087 (1571s)
+saved checkpoints/progsyn/distill/tokkd_rl_s48000.pt
+distill 48000 loss 0.1186 (1599s)
+distill 49000 loss 0.1079 (1617s)
+distill 50000 loss 0.1072 (1635s)
+distill 51000 loss 0.1210 (1654s)
+distill 52000 loss 0.1069 (1673s)
+distill 53000 loss 0.1342 (1693s)
+distill 54000 loss 0.1241 (1708s)
+distill 55000 loss 0.1413 (1721s)
+distill 56000 loss 0.1013 (1735s)
+distill 57000 loss 0.1226 (1748s)
+distill 58000 loss 0.1139 (1762s)
+distill 59000 loss 0.0940 (1775s)
+distill 60000 loss 0.1207 (1789s)
+distill 61000 loss 0.1140 (1802s)
+distill 62000 loss 0.1095 (1816s)
+distill 63000 loss 0.0991 (1829s)
+distill 63999 loss 0.0997 (1842s)
+saved checkpoints/progsyn/distill/tokkd_rl_s64000.pt
+DISTILL DONE 64000 steps 1842s
+s8000 [base] heldout: p@1=0.139 p@2=0.245 p@4=0.395 p@8=0.567 p@16=0.725 p@32=0.844 p@64=0.921 p@128=0.963 p@256=0.981 p@512=0.988 | distinct=4.43 coverage=0.719 KL(U||P)=1.291 eff_sols=2.99 exact_p@1=0.140 gen_p@1=0.027 gen_p@512=0.730 gen_p@64=0.408 spell_per_func=6.586 syn_cov=0.299 syn_kl=1.682
+s8000 [base] rl: p@1=0.159 p@2=0.276 p@4=0.437 p@8=0.616 p@16=0.768 p@32=0.871 p@64=0.934 p@128=0.971 p@256=0.991 p@512=1.000 | distinct=4.49 coverage=0.728 KL(U||P)=1.339 eff_sols=2.92 exact_p@1=0.158 gen_p@1=0.031 gen_p@512=0.735 gen_p@64=0.426 spell_per_func=6.362 syn_cov=0.313 syn_kl=1.751
+s16000 [base] heldout: p@1=0.188 p@2=0.319 p@4=0.486 p@8=0.653 p@16=0.785 p@32=0.873 p@64=0.929 p@128=0.965 p@256=0.984 p@512=0.993 | distinct=4.53 coverage=0.735 KL(U||P)=1.433 eff_sols=2.81 exact_p@1=0.187 gen_p@1=0.036 gen_p@512=0.762 gen_p@64=0.448 spell_per_func=7.485 syn_cov=0.331 syn_kl=2.200
+s16000 [base] rl: p@1=0.233 p@2=0.383 p@4=0.562 p@8=0.725 p@16=0.841 p@32=0.912 p@64=0.952 p@128=0.976 p@256=0.991 p@512=0.998 | distinct=4.55 coverage=0.730 KL(U||P)=1.553 eff_sols=2.72 exact_p@1=0.233 gen_p@1=0.045 gen_p@512=0.745 gen_p@64=0.458 spell_per_func=8.216 syn_cov=0.353 syn_kl=2.227
+s24000 [base] heldout: p@1=0.219 p@2=0.359 p@4=0.524 p@8=0.678 p@16=0.797 p@32=0.880 p@64=0.933 p@128=0.964 p@256=0.980 p@512=0.985 | distinct=4.44 coverage=0.716 KL(U||P)=1.537 eff_sols=2.69 exact_p@1=0.219 gen_p@1=0.039 gen_p@512=0.730 gen_p@64=0.442 spell_per_func=7.849 syn_cov=0.332 syn_kl=2.635
+s24000 [base] rl: p@1=0.260 p@2=0.417 p@4=0.592 p@8=0.743 p@16=0.848 p@32=0.913 p@64=0.951 p@128=0.972 p@256=0.984 p@512=0.993 | distinct=4.69 coverage=0.743 KL(U||P)=1.550 eff_sols=2.73 exact_p@1=0.258 gen_p@1=0.051 gen_p@512=0.733 gen_p@64=0.469 spell_per_func=8.634 syn_cov=0.380 syn_kl=2.464
+s32000 [base] heldout: p@1=0.227 p@2=0.369 p@4=0.534 p@8=0.690 p@16=0.813 p@32=0.895 p@64=0.945 p@128=0.974 p@256=0.989 p@512=0.995 | distinct=4.51 coverage=0.732 KL(U||P)=1.551 eff_sols=2.76 exact_p@1=0.227 gen_p@1=0.043 gen_p@512=0.767 gen_p@64=0.467 spell_per_func=7.859 syn_cov=0.353 syn_kl=2.798
+s32000 [base] rl: p@1=0.282 p@2=0.445 p@4=0.620 p@8=0.763 p@16=0.855 p@32=0.912 p@64=0.946 p@128=0.966 p@256=0.978 p@512=0.985 | distinct=4.67 coverage=0.737 KL(U||P)=1.621 eff_sols=2.70 exact_p@1=0.282 gen_p@1=0.058 gen_p@512=0.730 gen_p@64=0.476 spell_per_func=8.862 syn_cov=0.384 syn_kl=2.548
+s48000 [base] heldout: p@1=0.242 p@2=0.389 p@4=0.557 p@8=0.707 p@16=0.818 p@32=0.891 p@64=0.937 p@128=0.966 p@256=0.984 p@512=0.993 | distinct=4.51 coverage=0.729 KL(U||P)=1.629 eff_sols=2.67 exact_p@1=0.241 gen_p@1=0.048 gen_p@512=0.748 gen_p@64=0.480 spell_per_func=8.382 syn_cov=0.361 syn_kl=3.077
+s48000 [base] rl: p@1=0.301 p@2=0.470 p@4=0.644 p@8=0.780 p@16=0.866 p@32=0.917 p@64=0.946 p@128=0.964 p@256=0.975 p@512=0.980 | distinct=4.66 coverage=0.734 KL(U||P)=1.626 eff_sols=2.73 exact_p@1=0.303 gen_p@1=0.056 gen_p@512=0.723 gen_p@64=0.489 spell_per_func=10.062 syn_cov=0.407 syn_kl=2.609
+s64000 [base] heldout: p@1=0.249 p@2=0.399 p@4=0.567 p@8=0.713 p@16=0.819 p@32=0.890 p@64=0.932 p@128=0.958 p@256=0.973 p@512=0.983 | distinct=4.42 coverage=0.710 KL(U||P)=1.649 eff_sols=2.71 exact_p@1=0.249 gen_p@1=0.042 gen_p@512=0.723 gen_p@64=0.454 spell_per_func=8.466 syn_cov=0.351 syn_kl=3.090
+s64000 [base] rl: p@1=0.328 p@2=0.501 p@4=0.673 p@8=0.800 p@16=0.880 p@32=0.929 p@64=0.959 p@128=0.975 p@256=0.985 p@512=0.993 | distinct=4.79 coverage=0.753 KL(U||P)=1.675 eff_sols=2.69 exact_p@1=0.329 gen_p@1=0.060 gen_p@512=0.767 gen_p@64=0.501 spell_per_func=9.644 syn_cov=0.411 syn_kl=2.752
+tokkd_rl DONE
