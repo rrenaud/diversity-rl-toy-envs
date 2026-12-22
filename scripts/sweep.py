@@ -214,6 +214,27 @@ for _b in ("progsyn_p08_0.6m", "progsyn_p32_4.8m"):   # matched exposure: the p1
 SWEEPS.update(MEM_SWEEPS)
 
 
+# Distillation experiment G (PLAN_distillation.md): does a distilled 0.6M base behave differently under RL?
+#   G1: ground-truth SFT vs token-KD student (teacher big_s96000), matched held-out pass@1 (0.232 / 0.237).
+#   G2: token-KD and seq-KD students of progsyn_p32_4.8m's plain-GRPO model (RL-trained teacher) vs of its SFT
+#       parent; checkpoints from scripts/progsyn_g.sh. Per base: g_kl_<b> (GRPO + KL grid) -> pick_kl.py --split val
+#       -> g_onkl_<b> (MEM_METHODS on that KL). PROGSYN_G_SMOKE=1 makes every run tiny and writes to *_smoke dirs.
+G_SMOKE = os.environ.get("PROGSYN_G_SMOKE") == "1"
+G_ROOT = "results/progsyn_g" + ("_smoke" if G_SMOKE else "")
+G_CK = "checkpoints/progsyn/g2" + ("_smoke" if G_SMOKE else "")
+G_BASES = {"g1_gt": "checkpoints/progsyn/distill/distill_gt_s64000.pt",
+           "g1_tokkd": "checkpoints/progsyn/distill/tokkd_s64000.pt",
+           **{f"g2_{m}_{t}": f"{G_CK}/{m}_{t}_final.pt" for m in ("tokkd", "seqkd") for t in ("sft", "rlt")}}
+_G_EXTRA = " --rl_steps 3 --n_eval 16 --max_eval_problems 20" if G_SMOKE else ""
+G_SWEEPS = {}
+for _b, _ck in G_BASES.items():
+    _c = PROGSYN_COMMON.format(_ck) + MEM_EVAL + _G_EXTRA
+    _d = f"{G_ROOT}/{_b}"
+    G_SWEEPS[f"g_kl_{_b}"] = dict(common=_c, methods={"grpo": "", **KL_GRID}, seeds=[0, 1, 2], out=_d)
+    G_SWEEPS[f"g_onkl_{_b}"] = onkl(_c, _d, MEM_METHODS)
+SWEEPS.update(G_SWEEPS)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("sweep", choices=list(SWEEPS))
