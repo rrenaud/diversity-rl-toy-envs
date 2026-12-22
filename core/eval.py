@@ -6,6 +6,9 @@ teacher forcing, so they carry no sampling noise.
   kl_uniform  KL(U || P_valid), U = uniform over the solution set, P_valid = model renormalized on it
   eff_sols    exp(entropy of P_valid): effective number of solutions the model spreads over
   coverage    fraction of the solution set present among the n samples
+Optional env hooks add per-problem columns (they land in extra_keys): sample_metrics(problem, gens) from
+the n samples, and token_exact_metrics(problem, sol_idx, lp) from the exact log p of every token string
+of every solution (e.g. progsyn's syntactic KL, where a solution is a function with many spellings).
 """
 import math
 import numpy as np
@@ -86,6 +89,13 @@ def exact_metrics(model, env, problems):
     per = [np.full(len(S), -np.inf) for S in sols]
     for (i, j), v in zip(owner, lp):
         per[i][j] = np.logaddexp(per[i][j], v)   # several token strings can map to one solution
+    tok_extra = {}   # optional env.token_exact_metrics(problem, sol_idx, lp) over every token string
+    if hasattr(env, "token_exact_metrics"):
+        own, lpa = np.array(owner).reshape(-1, 2), np.asarray(lp)
+        for i, q in enumerate(problems):
+            sel = own[:, 0] == i
+            for k, v in env.token_exact_metrics(q, own[sel, 1], lpa[sel]).items():
+                tok_extra.setdefault(k, []).append(v)
     logp_valid, kl, eff = [], [], []
     for a in per:
         if len(a) == 0:
@@ -97,7 +107,7 @@ def exact_metrics(model, env, problems):
         q = np.exp(lq)
         eff.append(float(np.exp(-(q * lq).sum())))
     return {"n_solutions": [len(S) for S in sols], "logp_valid": logp_valid, "kl_uniform": kl,
-            "eff_solutions": eff}, sols
+            "eff_solutions": eff}, sols, tok_extra
 
 
 @torch.no_grad()
@@ -105,8 +115,8 @@ def eval_split(model, env, problems, n, chunk_tokens=1 << 18):
     """Sample n per problem; return per-problem lists (JSON-ready). Sequences are sampled in chunks of at most
     chunk_tokens prompt+generation tokens (the KV cache is ~3 KB/token at d=128, L=3: 256k tokens ~ 0.8 GB, so several runs share a 24 GB GPU)."""
     correct, distinct, coverage = [], [], []
-    extra = {}   # optional env.sample_metrics(problem, gens) -> {name: per-problem float}
-    exact, sols = exact_metrics(model, env, problems)
+    exact, sols, extra = exact_metrics(model, env, problems)
+    # optional env.sample_metrics(problem, gens) -> {name: per-problem float}; joins the exact extras
     seq_len = max(len(env.prompt(q)) for q in problems) + env.max_new
     per_chunk = max(1, chunk_tokens // (n * seq_len))
     for i in range(0, len(problems), per_chunk):
