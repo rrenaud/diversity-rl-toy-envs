@@ -1,0 +1,23 @@
+env progsyn {} splits {'sft': 2147, 'rl': 1074, 'heldout': 1074, 'programs': 204105, 'functions': 1788, 'distance': 'syn', 'sft_dist': 'program'} params 0.60M device cuda
+loaded base checkpoints/progsyn/base_s8k.pt {'vocab': 15, 'max_len': 15, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 16}
+rl 0 reward 0.086 task_reward 0.086 distinct_correct/group 0.59 all_correct_groups 0.00
+rl 25 reward 0.250 task_reward 0.250 distinct_correct/group 0.88 all_correct_groups 0.01
+rl 50 reward 0.227 task_reward 0.227 distinct_correct/group 0.56 all_correct_groups 0.03
+rl 75 reward 0.168 task_reward 0.168 distinct_correct/group 0.38 all_correct_groups 0.04
+rl 100 reward 0.281 task_reward 0.281 distinct_correct/group 0.62 all_correct_groups 0.06
+rl 125 reward 0.234 task_reward 0.234 distinct_correct/group 0.41 all_correct_groups 0.06
+rl 150 reward 0.281 task_reward 0.281 distinct_correct/group 0.47 all_correct_groups 0.12
+rl 175 reward 0.355 task_reward 0.355 distinct_correct/group 0.69 all_correct_groups 0.13
+rl 200 reward 0.484 task_reward 0.484 distinct_correct/group 0.72 all_correct_groups 0.16
+rl 225 reward 0.309 task_reward 0.309 distinct_correct/group 0.66 all_correct_groups 0.17
+rl 250 reward 0.320 task_reward 0.320 distinct_correct/group 0.56 all_correct_groups 0.17
+rl 275 reward 0.512 task_reward 0.512 distinct_correct/group 0.81 all_correct_groups 0.20
+rl 300 reward 0.434 task_reward 0.434 distinct_correct/group 0.66 all_correct_groups 0.22
+rl 325 reward 0.324 task_reward 0.324 distinct_correct/group 0.53 all_correct_groups 0.24
+rl 350 reward 0.477 task_reward 0.477 distinct_correct/group 0.69 all_correct_groups 0.23
+rl 375 reward 0.297 task_reward 0.297 distinct_correct/group 0.41 all_correct_groups 0.29
+rl 399 reward 0.508 task_reward 0.508 distinct_correct/group 0.66 all_correct_groups 0.27
+[rl] heldout: p@1=0.152 p@2=0.202 p@4=0.253 p@8=0.303 p@16=0.348 p@32=0.390 p@64=0.433 p@128=0.476 p@256=0.516 p@512=0.555 | distinct=0.88 coverage=0.138 KL(U||P)=8.147 eff_sols=1.41 exact_p@1=0.152 gen_p@1=0.021 gen_p@512=0.135 gen_p@64=0.076 spell_per_func=2.820 syn_cov=0.025 syn_kl=15.075
+[rl] rl: p@1=0.486 p@2=0.536 p@4=0.564 p@8=0.585 p@16=0.603 p@32=0.620 p@64=0.638 p@128=0.659 p@256=0.681 p@512=0.700 | distinct=1.07 coverage=0.174 KL(U||P)=10.271 eff_sols=1.23 exact_p@1=0.485 gen_p@1=0.089 gen_p@512=0.182 gen_p@64=0.143 spell_per_func=3.530 syn_cov=0.043 syn_kl=17.635
+timing base_eval=0.3s rl=18.0s eval=5.3s total=23.7s rl_sample=2.8s rl_update=15.2s
+saved results/progsyn/base_s8k/gdw_s2.json

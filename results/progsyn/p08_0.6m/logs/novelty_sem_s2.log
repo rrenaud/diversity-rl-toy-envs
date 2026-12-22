@@ -1,0 +1,23 @@
+env progsyn {'distance': 'sem'} splits {'sft': 2147, 'rl': 1074, 'heldout': 1074, 'programs': 204105, 'functions': 1788, 'distance': 'sem', 'sft_dist': 'program'} params 0.60M device cpu
+loaded base checkpoints/progsyn/base_s8k.pt {'vocab': 15, 'max_len': 15, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 16}
+rl 0 reward 0.124 task_reward 0.102 distinct_correct/group 0.53 all_correct_groups 0.00
+rl 25 reward 0.262 task_reward 0.254 distinct_correct/group 0.59 all_correct_groups 0.00
+rl 50 reward 0.206 task_reward 0.188 distinct_correct/group 0.56 all_correct_groups 0.03
+rl 75 reward 0.218 task_reward 0.207 distinct_correct/group 0.47 all_correct_groups 0.05
+rl 100 reward 0.218 task_reward 0.195 distinct_correct/group 0.59 all_correct_groups 0.06
+rl 125 reward 0.168 task_reward 0.160 distinct_correct/group 0.44 all_correct_groups 0.07
+rl 150 reward 0.227 task_reward 0.219 distinct_correct/group 0.50 all_correct_groups 0.12
+rl 175 reward 0.336 task_reward 0.316 distinct_correct/group 0.62 all_correct_groups 0.11
+rl 200 reward 0.351 task_reward 0.344 distinct_correct/group 0.59 all_correct_groups 0.15
+rl 225 reward 0.372 task_reward 0.355 distinct_correct/group 0.66 all_correct_groups 0.16
+rl 250 reward 0.307 task_reward 0.297 distinct_correct/group 0.47 all_correct_groups 0.16
+rl 275 reward 0.479 task_reward 0.469 distinct_correct/group 0.66 all_correct_groups 0.17
+rl 300 reward 0.419 task_reward 0.410 distinct_correct/group 0.59 all_correct_groups 0.23
+rl 325 reward 0.533 task_reward 0.512 distinct_correct/group 0.78 all_correct_groups 0.23
+rl 350 reward 0.500 task_reward 0.473 distinct_correct/group 0.78 all_correct_groups 0.24
+rl 375 reward 0.499 task_reward 0.480 distinct_correct/group 0.75 all_correct_groups 0.27
+rl 399 reward 0.557 task_reward 0.551 distinct_correct/group 0.62 all_correct_groups 0.29
+[rl] heldout: p@1=0.171 p@2=0.221 p@4=0.266 p@8=0.307 p@16=0.342 p@32=0.373 p@64=0.404 p@128=0.438 p@256=0.478 p@512=0.522 | distinct=0.84 coverage=0.134 KL(U||P)=7.744 eff_sols=1.45 exact_p@1=0.170 gen_p@1=0.030 gen_p@512=0.128 gen_p@64=0.084 spell_per_func=3.170 syn_cov=0.026 syn_kl=14.462
+[rl] rl: p@1=0.440 p@2=0.494 p@4=0.524 p@8=0.542 p@16=0.556 p@32=0.570 p@64=0.586 p@128=0.604 p@256=0.621 p@512=0.637 | distinct=1.05 coverage=0.164 KL(U||P)=9.491 eff_sols=1.32 exact_p@1=0.439 gen_p@1=0.083 gen_p@512=0.180 gen_p@64=0.144 spell_per_func=3.409 syn_cov=0.038 syn_kl=16.911
+timing base_eval=0.6s rl=62.3s eval=110.1s total=173.0s rl_sample=16.9s rl_update=44.7s
+saved results/progsyn/base_s8k/novelty_sem_s2.json
