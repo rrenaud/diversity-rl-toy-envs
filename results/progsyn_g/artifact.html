@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distilled bases under RL</title>
+<meta name="claude:search" content="Results of an experiment on how distilled small program-synthesis models behave under reinforcement learning. A line chart shows held-out semantic coverage after RL against KL strength for six 0.6M bases, separating students of an RL-trained teacher from students of supervised teachers. Bars compare the bases before RL, after RL and after diversity bonuses. Also known as a knowledge distillation and GRPO ablation report.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a5259,#a3acb4);--red:#e8251a;--rule:light-dark(#b9c1c8,#39414a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0 0 14px}
+h1{font-size:clamp(30px,4.4vw,46px);max-width:24ch}h2{font-size:clamp(22px,2.6vw,28px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}.top{background:var(--panel)}
+.lede{max-width:72ch;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.chart{background:var(--bg);padding:14px 10px 8px}
+svg{display:block;width:100%;height:380px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:6px;padding-inline:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:18px;height:3px;display:inline-block}
+.fig{border-top:4px solid var(--ink);padding-top:10px;margin-bottom:20px}
+.fig b{display:block;font:600 clamp(36px,5vw,56px)/1 "Inter Tight",Inter,sans-serif}.fig b.r{color:var(--red)}
+.fig p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.grp{margin-bottom:18px}.grp h3{font-size:16px;margin:0 0 6px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px;align-items:center;font-size:14px;margin:3px 0}
+.track{height:20px;display:flex;background:var(--panel)}
+.seg{height:100%}.s0{background:var(--mute)}.s1{background:var(--ink)}.s2{background:var(--red)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:0 0 14px}.key span{display:inline-flex;gap:6px;align-items:center}.key i{width:14px;height:14px;display:inline-block}
+ol{padding-left:1.2em;max-width:78ch}li{margin-bottom:10px}
+.note{font-size:14px;color:var(--mute);max-width:78ch}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;min-width:560px}th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}
+code{font-size:14px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<section class="band top"><div class="in">
+<h1>Distilling from an RL-trained teacher locks in its collapse</h1>
+<p class="lede">Six 0.6M progsyn bases, each run through GRPO, a KL-to-base grid and four diversity bonuses (3 seeds, 400 held-out specs × 512 samples). Students of a GRPO-trained teacher start with half the semantic coverage, and no KL strength or bonus gets it back. Students of supervised teachers behave like, or slightly better than, a ground-truth-trained base.</p>
+<div class="grid">
+<div class="chart"><svg id="c" role="img" aria-label="Held-out semantic coverage after GRPO against KL-to-base strength for six bases"></svg><div class="legend" id="lg"></div></div>
+<div>
+<div class="fig"><b class="r">0.38 vs 0.53</b><p>Best held-out semantic coverage reached (GRPO + tuned KL + unlikeliness): token-KD student of the GRPO teacher vs of its SFT parent.</p></div>
+<div class="fig"><b>+0.14 → −0.04</b><p>The GRPO teacher's students start 0.14 ahead on pass@1 (0.347 vs 0.208) and end 0.035 behind after their own RL with tuned KL (0.375 vs 0.410).</p></div>
+<div class="fig"><b>+0.06 to +0.08</b><p>RL-split minus held-out pass@1 of those students before any RL, though they never saw an RL prompt. The teacher's memorization leaked through distillation on disjoint prompts.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Held-out semantic coverage: base, after GRPO + tuned KL, after the best bonus</h2>
+<div class="key"><span><i class="s0"></i>after GRPO + tuned KL</span><span><i class="s1"></i>+ unlikeliness bonus</span><span><i class="s2" style="background:transparent;border:2px solid var(--red)"></i>base before RL (marker)</span></div>
+<div id="bars"></div>
+<p class="note">Tuned KL picked on the val split (best mean pass@k with pass@1 at most 2 points below plain GRPO). The GRPO-teacher students needed far stronger KL (0.1–0.2 vs 0.02–0.03) and still ended lowest.</p>
+</div></section>
+
+<section class="band top"><div class="in">
+<h2>What we learned</h2>
+<ol>
+<li><b>G2: collapse transfers and persists.</b> The GRPO teacher (semantic coverage 0.333, KL(U‖P) 8.1 vs its SFT parent's 0.776 and 1.6) passed its collapse to both token-KD and seq-KD students (coverage 0.41–0.44 vs 0.73). Under their own RL the whole KL frontier sits lower: even KL 0.2 reaches 0.36–0.37 coverage, where the SFT-parent students reach 0.63–0.64. KL-to-base can only pull back toward a base that is already collapsed.</li>
+<li><b>Bonuses help less on an inherited-collapse base.</b> Unlikeliness adds +0.024 / +0.028 coverage there vs +0.047 to +0.078 on the other bases. The ranking of the four bonuses is the same on every base: unlikeliness, then LOO-Eigen and syntactic novelty, then semantic novelty.</li>
+<li><b>The head start in pass@1 doesn't survive RL.</b> Plain GRPO takes every base to 0.41–0.43 held-out pass@1; the GRPO-teacher students end at 0.405–0.418 without KL and lower with it.</li>
+<li><b>Memorization leaks through distillation.</b> The students were distilled only on specs outside the RL and held-out splits, yet before RL they are 0.06–0.08 better on RL-split specs than held-out (SFT-parent students: −0.01 to −0.02). Likely the teacher's RL shifted its preferences toward functions that answer RL-split specs, and the students copied those preferences. One teacher seed, so treat the size as rough.</li>
+<li><b>G1: a supervised-teacher student is a slightly better RL base, but only slightly.</b> At matched pass@1 (0.232 vs 0.237) the token-KD base ends GRPO with coverage 0.374 vs 0.361 and lower KL(U‖P) (5.8 vs 6.6). The headline gap after tuned KL (0.474 vs 0.427) is mostly the KL pick (0.03 vs 0.02); at the same KL it is +0.006 to +0.016, with slightly higher pass@1 at every KL. Bonuses add less on the KD base (+0.051 vs +0.078) and cost more pass@1.</li>
+</ol>
+<h2 style="margin-top:28px">Matched-KL view</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>base</th><th>GRPO</th><th>KL 0.02</th><th>KL 0.03</th><th>KL 0.05</th><th>KL 0.1</th><th>KL 0.2</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note">Held-out semantic coverage / pass@1, mean of 3 seeds. Source: <code>results/progsyn_g/REPORT_data.md</code> and <code>summary.json</code> (progsyn-port worktree), built by <code>scripts/progsyn_g_report.py</code>. Teacher: plain GRPO from progsyn_p32_4.8m, seed 0, 400 steps. Students: d128/L3, 64k steps, prompts from the 8,826 specs outside RL and held-out.</p>
+</div></section>
+
+<script>
+{
+const KL=[0,.02,.03,.05,.1,.2], lab=["GRPO","0.02","0.03","0.05","0.1","0.2"];
+const B=[
+ {n:"G1 ground-truth SFT",c:"var(--mute)",d:"5 4",cov:[.361,.427,.468,.498,.548,.619],p1:[.422,.415,.412,.397,.382,.351],base:.727,tk:.427,best:.505},
+ {n:"G1 token-KD (teacher p46-size)",c:"var(--ink)",d:"5 4",cov:[.374,.443,.474,.510,.556,.613],p1:[.432,.425,.426,.414,.387,.363],base:.697,tk:.474,best:.525},
+ {n:"G2 token-KD of SFT parent",c:"var(--ink)",cov:[.368,.448,.460,.510,.565,.641],p1:[.413,.410,.410,.396,.373,.344],base:.733,tk:.460,best:.530},
+ {n:"G2 seq-KD of SFT parent",c:"#2f7fd1",cov:[.372,.441,.463,.501,.562,.629],p1:[.423,.422,.418,.412,.384,.343],base:.727,tk:.463,best:.510},
+ {n:"G2 token-KD of GRPO teacher",c:"var(--red)",cov:[.277,.291,.300,.310,.335,.360],p1:[.405,.400,.403,.389,.388,.375],base:.409,tk:.360,best:.384},
+ {n:"G2 seq-KD of GRPO teacher",c:"#b3541e",cov:[.287,.299,.310,.316,.344,.371],p1:[.418,.423,.415,.416,.405,.400],base:.442,tk:.344,best:.372}
+];
+B[1].n="G1 token-KD (teacher big_s96000)";
+const svg=document.getElementById('c');
+document.getElementById('lg').innerHTML=B.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('');
+function draw(){
+ const W=svg.clientWidth,H=380,l=44,r=14,t=14,b=36,y0=.2,y1=.7;
+ const x=i=>l+i/(KL.length-1)*(W-l-r),y=v=>t+(1-(v-y0)/(y1-y0))*(H-t-b);
+ let g='';
+ for(const v of [.2,.3,.4,.5,.6,.7])g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toFixed(1)}</text>`;
+ lab.forEach((s,i)=>g+=`<text x="${x(i)}" y="${H-16}" text-anchor="middle" font-size="12" fill="var(--mute)">${s}</text>`);
+ for(const s of B){
+  g+=`<polyline points="${s.cov.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="${s.c}" stroke-width="${s.c.includes('red')?3:2}" ${s.d?`stroke-dasharray="${s.d}"`:''}/>`;
+  g+=s.cov.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="${s.c}"/>`).join('');
+ }
+ g+=`<text x="${x(5)-4}" y="${y(.37)+20}" text-anchor="end" font-size="13" fill="var(--red)">students of the GRPO teacher</text>`;
+ g+=`<text x="${x(5)-4}" y="${y(.64)-10}" text-anchor="end" font-size="13" fill="var(--mute)">students of supervised teachers, GT SFT</text>`;
+ g+=`<text x="${l}" y="${H-1}" font-size="12" fill="var(--mute)">KL-to-base strength; y = held-out semantic coverage after RL</text>`;
+ svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+const m=.8;
+document.getElementById('bars').innerHTML=B.map(s=>`<div class="bar"><span>${s.n}<br><small style="color:var(--mute)">${s.tk.toFixed(3)} → ${s.best.toFixed(3)}, base ${s.base.toFixed(3)}</small></span><div class="track" style="position:relative"><div class="seg s0" style="width:${s.tk/m*100}%"></div><div class="seg s1" style="width:${(s.best-s.tk)/m*100}%"></div><div style="position:absolute;top:-3px;bottom:-3px;left:${s.base/m*100}%;width:3px;background:var(--red)"></div></div></div>`).join('');
+document.getElementById('tb').innerHTML=B.map(s=>`<tr><td>${s.n}</td>${s.cov.map((v,i)=>`<td>${v.toFixed(3)} / ${s.p1[i].toFixed(3)}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
