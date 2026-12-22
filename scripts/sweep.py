@@ -180,6 +180,39 @@ SWEEPS = {
 }
 
 
+# Memorization due diligence, Phase 1 (PLAN_memorization.md), progsyn only. Every run also evals "val" (held-out[400:],
+# 674 specs), and the tuned KL is picked on val (pick_kl.py --split val), never on the RL (training) split. Cells:
+#   results/progsyn_mem/<base>/p1074        RL pool = the 1,074-spec RL split (today's setting), all four bases
+#   results/progsyn_mem/<base>/p4000, p8000 larger RL pools (progsyn_p08_0.6m, progsyn_p32_4.8m)
+#   results/progsyn_mem/<base>/p1074_s100   pool 1,074 but 100 RL steps (~3 draws per prompt, matched exposure)
+# In each cell: mem_kl_<cell> (plain GRPO + KL grid) -> pick on val -> mem_onkl_<cell> (methods on that KL, <dir>_kl).
+MEM_EVAL = " --eval_splits heldout,rl,val"
+MEM_METHODS = {"unlikely": "--unlikely 0.25", "novelty": "--novelty 0.5", "novelty_sem": "--novelty 0.5 --distance sem",
+               "eigbase": "--eigen 0.5"}
+MEM_METHODS_FULL = {**ONKL_METHODS, "novelty_sem": "--novelty 0.5 --distance sem"}
+MEM_BASES = {n: c for n, c, _ in PROGSYN_BASES}
+MEM_CELLS = ([(n, 1074) for n in MEM_BASES] + [(n, p) for n in ("progsyn_p08_0.6m", "progsyn_p32_4.8m") for p in (4000, 8000)])
+
+
+def _mem_dir(base, pool, suffix=""):
+    return f"results/progsyn_mem/{base}/p{pool}{suffix}"
+
+
+MEM_SWEEPS = {}
+for _b, _p in MEM_CELLS:
+    _c = MEM_BASES[_b] + MEM_EVAL + (f" --rl_pool {_p}" if _p != 1074 else "")
+    _d = _mem_dir(_b, _p)
+    MEM_SWEEPS[f"mem_kl_{_b}_p{_p}"] = dict(common=_c, methods={"grpo": "", **KL_GRID}, seeds=[0, 1, 2], out=_d)
+    MEM_SWEEPS[f"mem_onkl_{_b}_p{_p}"] = onkl(_c, _d, MEM_METHODS_FULL if _p == 1074 else MEM_METHODS)
+for _b in ("progsyn_p08_0.6m", "progsyn_p32_4.8m"):   # matched exposure: the p1074 cell's val-tuned KL, 100 RL steps
+    _c = MEM_BASES[_b] + MEM_EVAL + " --rl_steps 100"
+    _kl = tuned_kl(_mem_dir(_b, 1074))
+    _k = f" --kl_base {_kl:g}" if _kl is not None else ""
+    MEM_SWEEPS[f"mem_s100_{_b}"] = dict(common=_c, methods={"grpo": ""}, seeds=[0, 1, 2], out=_mem_dir(_b, 1074, "_s100"))
+    MEM_SWEEPS[f"mem_s100kl_{_b}"] = dict(common=_c, methods={"grpo": _k.strip(), **{m: f + _k for m, f in MEM_METHODS.items()}},
+                                         seeds=[0, 1, 2], out=_mem_dir(_b, 1074, "_s100_kl"), needs_kl=_mem_dir(_b, 1074))
+SWEEPS.update(MEM_SWEEPS)
+
 
 def main():
     p = argparse.ArgumentParser()
