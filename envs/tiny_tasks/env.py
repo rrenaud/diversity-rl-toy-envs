@@ -1,8 +1,8 @@
 """Tasks from tiny-passk-tasks (tasks.py copied verbatim): 3-SAT, subset sum, Latin square, N-queens.
 
 Problem splits reproduce that package exactly: build_test(T, 2048, seed=12345) gives the test prompts;
-"heldout" = test[1024:2048], the package's final-eval prompts, so base evals compare one-to-one with its
-summary.json. "rl" = fresh prompts from `seed`, excluding all 2048 test prompts. "sft" = the RL pool
+test[1024:2048] are the package's final-eval prompts: "heldout" = the first 400 (all our evals use), "val" = the other
+624; scripts/check_tiny_bases.py evaluates both, one-to-one with the package's summary.json. "rl" = fresh prompts from `seed`, excluding all 2048 test prompts. "sft" = the RL pool
 (only used if a base is trained here; the shipped bases were trained by the package's own train.py).
 
 Every output is canonical (sorted indices for subset sum, fixed-order cells otherwise), so the canonical
@@ -28,7 +28,7 @@ def _build_test(T, n, seed, unique=True):
 
 
 class TinyTask(Env):
-    def __init__(self, task, seed=0, n_rl=20000, **task_kw):
+    def __init__(self, task, seed=0, n_rl=20000, n_heldout=400, **task_kw):
         kw = {**TASK_KW[task], **task_kw}
         self.T = T = TASKS[task](**kw)
         self.name, self.task_kw = f"tiny_{task}", kw
@@ -46,7 +46,8 @@ class TinyTask(Env):
                 misses += 1
                 continue
             self.sols[q] = S; rl.append(q)
-        self.splits = {"heldout": [tuple(p) for p, _ in test[1024:2048]], "rl": rl, "sft": rl}
+        final = [tuple(p) for p, _ in test[1024:2048]]
+        self.splits = {"heldout": final[:n_heldout], "val": final[n_heldout:], "rl": rl, "sft": rl}
         self._np_rng = np.random.default_rng(seed + 1)
 
     def prompt(self, problem):

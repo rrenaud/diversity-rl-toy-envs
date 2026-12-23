@@ -15,7 +15,7 @@ class GraphPaths(Env):
     name = "graph_paths"
 
     def __init__(self, seed=0, n_nodes=200, edge_p=0.03, sft_frac=0.25, min_dist=3, max_new=24,
-                 edge_frac=0.3):
+                 edge_frac=0.3, n_heldout=400):
         N = self.N = n_nodes
         self.edge_frac = edge_frac
         rng = np.random.default_rng(seed)
@@ -36,6 +36,8 @@ class GraphPaths(Env):
         nA = int(len(pairs) * sft_frac)
         rest = pairs[nA:]
         self.splits = {"sft": pairs[:nA], "rl": rest[: len(rest) // 2], "heldout": rest[len(rest) // 2:]}
+        self.splits["val"] = self.splits["heldout"][n_heldout:]       # the part evals never used (177 pairs at min_dist 4)
+        self.splits["heldout"] = self.splits["heldout"][:n_heldout]
         self.EOS, self.PAD = N, N + 1
         self.vocab = N + 2
         self.prompt_len, self.max_new = 3, max_new

@@ -26,7 +26,7 @@ for task in ["sat", "subset", "latin", "queens"]:
         path = f"{a.pkg}/checkpoints/{task}/{rec['file']}"
         cfg, sd = load_checkpoint(path, a.device)
         m = GPT(**cfg).to(a.device); m.load_state_dict(sd)
-        d = eval_split(m, env, env.splits["heldout"], 16)
+        d = eval_split(m, env, env.splits["heldout"] + env.splits["val"], 16)
         c, nd = np.array(d["correct"]), np.array(d["distinct"])
         ns = np.array(d["n_solutions"])
         p1 = c / 16

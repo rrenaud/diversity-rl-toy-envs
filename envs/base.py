@@ -15,7 +15,8 @@ class Env:
     prompt_len: int     # every prompt has this length
     max_new: int        # generation budget
 
-    # splits: dict with "sft", "rl", "heldout" -> list of hashable problems
+    # splits: dict with "sft", "rl", "heldout", "val" -> list of hashable problems. "val" is disjoint from the RL and
+    # held-out splits: for picking hyperparameters (scripts/pick_kl.py --split val), never for reported results.
     splits: dict
 
     @property

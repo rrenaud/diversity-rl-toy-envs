@@ -125,7 +125,7 @@ class Puzzle:
 
 class StsPuzzles(Env):
     def __init__(self, seed=0, data="envs/sts_puzzles/data/lethal_v1", canonical_mode="minimal",
-                 distance="edit", replay_check=0.01):
+                 distance="edit", replay_check=0.01, n_val=0):
         assert canonical_mode in ("minimal", "multiset", "seq") and distance in ("edit", "core")
         self.name = f"sts_puzzles_{canonical_mode}"
         self.mode, self.dist_mode, self.replay_check = canonical_mode, distance, replay_check
@@ -144,6 +144,15 @@ class StsPuzzles(Env):
                 for line in f:
                     self.puz.append(Puzzle(json.loads(line), self.stoi, self.prompt_len, self.PAD))
             self.splits[split] = list(range(start, len(self.puz)))
+        # n_val > 0: hold out the last n_val RL puzzles as "val" (the dataset's held-out split has no spare ones), and drop
+        # RL puzzles sharing a hand with them. Off by default: it shrinks the RL pool by about n_val.
+        if n_val:
+            hand = lambda i: tuple(map(tuple, self.puz[i].spec["hand"]))
+            assert n_val < len(self.splits["rl"])
+            val = self.splits["rl"][-n_val:]
+            vh = {hand(i) for i in val}
+            self.splits["val"] = val
+            self.splits["rl"] = [i for i in self.splits["rl"][:-n_val] if hand(i) not in vh]
         self.n_eval_puz = len(self.puz)
         # SFT pool is big and only SFT needs it: problem ids past the eval puzzles, loaded on first use
         self.splits["sft"] = range(self.n_eval_puz, self.n_eval_puz + meta["counts"]["sft"])
