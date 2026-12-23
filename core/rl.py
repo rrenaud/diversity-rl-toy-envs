@@ -44,6 +44,7 @@ def parse():
     p.add_argument("--rl_lr", type=float, default=1e-4)
     p.add_argument("--group", type=int, default=8)
     p.add_argument("--rl_prompts", type=int, default=32)
+    p.add_argument("--rl_subset", type=int, default=0, help="train on only the first N RL prompts (0: all); works for any env")
     p.add_argument("--clip_grad", type=float, default=0.0)
     p.add_argument("--kl_base", type=float, default=0.0, help="per-token KL(policy || base) penalty (k3 estimator)")
     # eval
@@ -305,6 +306,8 @@ def main():
     torch.set_num_threads(args.threads)
     seed_all(args.seed)
     env = make_env(args.env, args.seed, **env_cfg)
+    if args.rl_subset:   # a prefix, so the "rl" eval problems stay the same as long as N >= --max_eval_problems
+        env.splits["rl"] = env.splits["rl"][: args.rl_subset]
     default_cfg = dict(vocab=env.vocab, max_len=env.max_len, d=args.d, h=args.heads, L=args.layers)
     loaded = args.base_ckpt and os.path.exists(args.base_ckpt)
     if loaded:
