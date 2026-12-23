@@ -1,0 +1,24 @@
+env sts_puzzles {'data': 'envs/sts_puzzles/data/lethal_v1', 'n_val': 624} splits {'rl': 19375, 'heldout': 400, 'val': 624, 'sft': 200000} params 0.67M device cuda
+loaded base checkpoints/sts/lethal_s750.pt {'vocab': 241, 'max_len': 88, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 90}
+rl 0 reward 0.180 task_reward 0.180 distinct_correct/group 0.91 all_correct_groups 0.00
+rl 25 reward 0.348 task_reward 0.348 distinct_correct/group 1.19 all_correct_groups 0.02
+rl 50 reward 0.469 task_reward 0.469 distinct_correct/group 1.25 all_correct_groups 0.06
+rl 75 reward 0.395 task_reward 0.395 distinct_correct/group 1.09 all_correct_groups 0.10
+rl 100 reward 0.391 task_reward 0.391 distinct_correct/group 0.97 all_correct_groups 0.13
+rl 125 reward 0.457 task_reward 0.457 distinct_correct/group 1.06 all_correct_groups 0.13
+rl 150 reward 0.570 task_reward 0.570 distinct_correct/group 1.09 all_correct_groups 0.16
+rl 175 reward 0.324 task_reward 0.324 distinct_correct/group 0.66 all_correct_groups 0.18
+rl 200 reward 0.359 task_reward 0.359 distinct_correct/group 0.81 all_correct_groups 0.20
+rl 225 reward 0.418 task_reward 0.418 distinct_correct/group 0.97 all_correct_groups 0.23
+rl 250 reward 0.359 task_reward 0.359 distinct_correct/group 0.72 all_correct_groups 0.20
+rl 275 reward 0.371 task_reward 0.371 distinct_correct/group 0.94 all_correct_groups 0.23
+rl 300 reward 0.312 task_reward 0.312 distinct_correct/group 0.62 all_correct_groups 0.23
+rl 325 reward 0.391 task_reward 0.391 distinct_correct/group 0.72 all_correct_groups 0.22
+rl 350 reward 0.406 task_reward 0.406 distinct_correct/group 0.69 all_correct_groups 0.26
+rl 375 reward 0.344 task_reward 0.344 distinct_correct/group 0.78 all_correct_groups 0.23
+rl 399 reward 0.441 task_reward 0.441 distinct_correct/group 0.59 all_correct_groups 0.25
+[rl] heldout: p@1=0.480 p@2=0.550 p@4=0.604 p@8=0.652 p@16=0.695 p@32=0.737 p@64=0.777 p@128=0.815 p@256=0.848 p@512=0.873 | distinct=1.72 coverage=0.562 KL(U||P)=3.372 eff_sols=1.28 exact_p@1=0.445 cov_multiset=0.469 cov_seq=0.286 distinct1=0.076 distinct2=0.113 pad_rate=0.080 pair_edit=0.121
+[rl] rl: p@1=0.463 p@2=0.529 p@4=0.578 p@8=0.621 p@16=0.663 p@32=0.704 p@64=0.744 p@128=0.783 p@256=0.818 p@512=0.843 | distinct=1.45 coverage=0.519 KL(U||P)=3.808 eff_sols=1.22 exact_p@1=0.440 cov_multiset=0.423 cov_seq=0.247 distinct1=0.081 distinct2=0.118 pad_rate=0.043 pair_edit=0.102
+[rl] val: p@1=0.461 p@2=0.523 p@4=0.568 p@8=0.607 p@16=0.642 p@32=0.674 p@64=0.707 p@128=0.743 p@256=0.779 p@512=0.812 | distinct=1.50 coverage=0.477 KL(U||P)=3.410 eff_sols=1.31 exact_p@1=0.428 cov_multiset=0.386 cov_seq=0.229 distinct1=0.097 distinct2=0.135 pad_rate=0.085 pair_edit=0.114
+timing base_eval=0.5s rl=21.8s eval=40.4s total=62.8s rl_sample=8.7s rl_update=12.9s
+saved results/mem/sts_lo/full/grpo_s2.json

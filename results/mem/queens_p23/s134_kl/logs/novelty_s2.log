@@ -1,0 +1,14 @@
+env queens {} splits {'heldout': 400, 'val': 624, 'rl': 1432, 'sft': 1432} params 0.80M device cuda
+loaded base checkpoints/tiny/queens/pass23.pt {'vocab': 24, 'max_len': 21, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 21}
+rl 0 reward 0.276 task_reward 0.215 distinct_correct/group 1.31 all_correct_groups 0.03
+rl 25 reward 0.459 task_reward 0.367 distinct_correct/group 2.00 all_correct_groups 0.03
+rl 50 reward 0.380 task_reward 0.309 distinct_correct/group 1.66 all_correct_groups 0.04
+rl 75 reward 0.433 task_reward 0.367 distinct_correct/group 1.53 all_correct_groups 0.04
+rl 100 reward 0.483 task_reward 0.395 distinct_correct/group 1.94 all_correct_groups 0.06
+rl 125 reward 0.381 task_reward 0.312 distinct_correct/group 1.53 all_correct_groups 0.04
+rl 133 reward 0.443 task_reward 0.367 distinct_correct/group 1.78 all_correct_groups 0.04
+[rl] heldout: p@1=0.298 p@2=0.454 p@4=0.626 p@8=0.779 p@16=0.887 p@32=0.948 p@64=0.980 p@128=0.994 p@256=0.999 p@512=1.000 | distinct=7.51 coverage=0.733 KL(U||P)=1.541 eff_sols=4.52 exact_p@1=0.298
+[rl] rl: p@1=0.424 p@2=0.611 p@4=0.781 p@8=0.898 p@16=0.959 p@32=0.984 p@64=0.993 p@128=0.997 p@256=0.999 p@512=1.000 | distinct=7.44 coverage=0.837 KL(U||P)=1.268 eff_sols=4.39 exact_p@1=0.424
+[rl] val: p@1=0.305 p@2=0.459 p@4=0.628 p@8=0.781 p@16=0.893 p@32=0.956 p@64=0.982 p@128=0.993 p@256=0.998 p@512=1.000 | distinct=7.33 coverage=0.748 KL(U||P)=1.478 eff_sols=4.50 exact_p@1=0.306
+timing base_eval=0.3s rl=8.2s eval=18.7s total=27.2s rl_sample=3.3s rl_update=4.8s
+saved results/mem/queens_p23/s134_kl/novelty_s2.json

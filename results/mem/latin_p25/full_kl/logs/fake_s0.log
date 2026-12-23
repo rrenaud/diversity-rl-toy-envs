@@ -1,0 +1,24 @@
+env latin {} splits {'heldout': 400, 'val': 624, 'rl': 20000, 'sft': 20000} params 0.80M device cuda
+loaded base checkpoints/tiny/latin/pass25.pt {'vocab': 14, 'max_len': 51, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 51}
+rl 0 reward 0.223 task_reward 0.223 distinct_correct/group 1.62 all_correct_groups 0.00
+rl 25 reward 0.281 task_reward 0.281 distinct_correct/group 1.62 all_correct_groups 0.01
+rl 50 reward 0.297 task_reward 0.297 distinct_correct/group 1.78 all_correct_groups 0.01
+rl 75 reward 0.219 task_reward 0.219 distinct_correct/group 1.38 all_correct_groups 0.01
+rl 100 reward 0.285 task_reward 0.285 distinct_correct/group 1.75 all_correct_groups 0.01
+rl 125 reward 0.289 task_reward 0.289 distinct_correct/group 1.91 all_correct_groups 0.00
+rl 150 reward 0.324 task_reward 0.324 distinct_correct/group 2.03 all_correct_groups 0.01
+rl 175 reward 0.285 task_reward 0.285 distinct_correct/group 1.84 all_correct_groups 0.01
+rl 200 reward 0.367 task_reward 0.367 distinct_correct/group 2.22 all_correct_groups 0.01
+rl 225 reward 0.367 task_reward 0.367 distinct_correct/group 2.00 all_correct_groups 0.01
+rl 250 reward 0.352 task_reward 0.352 distinct_correct/group 1.97 all_correct_groups 0.01
+rl 275 reward 0.266 task_reward 0.266 distinct_correct/group 1.69 all_correct_groups 0.01
+rl 300 reward 0.328 task_reward 0.328 distinct_correct/group 2.00 all_correct_groups 0.01
+rl 325 reward 0.316 task_reward 0.316 distinct_correct/group 1.91 all_correct_groups 0.01
+rl 350 reward 0.309 task_reward 0.309 distinct_correct/group 1.91 all_correct_groups 0.01
+rl 375 reward 0.348 task_reward 0.348 distinct_correct/group 2.19 all_correct_groups 0.01
+rl 399 reward 0.332 task_reward 0.332 distinct_correct/group 1.75 all_correct_groups 0.01
+[rl] heldout: p@1=0.296 p@2=0.471 p@4=0.666 p@8=0.829 p@16=0.929 p@32=0.977 p@64=0.995 p@128=1.000 p@256=1.000 p@512=1.000 | distinct=7.26 coverage=0.955 KL(U||P)=0.397 eff_sols=5.64 exact_p@1=0.297
+[rl] rl: p@1=0.312 p@2=0.493 p@4=0.689 p@8=0.845 p@16=0.935 p@32=0.976 p@64=0.993 p@128=0.998 p@256=1.000 p@512=1.000 | distinct=7.43 coverage=0.958 KL(U||P)=0.395 eff_sols=5.79 exact_p@1=0.311
+[rl] val: p@1=0.318 p@2=0.500 p@4=0.693 p@8=0.846 p@16=0.935 p@32=0.976 p@64=0.992 p@128=0.998 p@256=1.000 p@512=1.000 | distinct=7.50 coverage=0.953 KL(U||P)=0.411 eff_sols=5.83 exact_p@1=0.318
+timing base_eval=0.4s rl=35.6s eval=66.3s total=102.3s rl_sample=19.9s rl_update=15.5s
+saved results/mem/latin_p25/full_kl/fake_s0.json

@@ -1,0 +1,11 @@
+env graph_paths {'n_nodes': 200, 'edge_p': 0.03, 'sft_frac': 0.1, 'min_dist': 4} splits {'sft': 128, 'rl': 576, 'heldout': 400, 'val': 177} params 0.65M device cuda
+loaded base checkpoints/graph/weak_s24000.pt {'vocab': 202, 'max_len': 27, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 29}
+rl 0 reward 0.244 task_reward 0.223 distinct_correct/group 0.47 all_correct_groups 0.06
+rl 25 reward 0.337 task_reward 0.309 distinct_correct/group 0.69 all_correct_groups 0.14
+rl 50 reward 0.571 task_reward 0.539 distinct_correct/group 0.94 all_correct_groups 0.22
+rl 53 reward 0.563 task_reward 0.496 distinct_correct/group 1.09 all_correct_groups 0.24
+[rl] heldout: p@1=0.392 p@2=0.469 p@4=0.524 p@8=0.563 p@16=0.592 p@32=0.617 p@64=0.641 p@128=0.660 p@256=0.675 p@512=0.690 | distinct=1.57 coverage=0.610 KL(U||P)=1.057 eff_sols=1.60 exact_p@1=0.392
+[rl] rl: p@1=0.454 p@2=0.519 p@4=0.563 p@8=0.595 p@16=0.623 p@32=0.649 p@64=0.675 p@128=0.698 p@256=0.716 p@512=0.730 | distinct=1.56 coverage=0.637 KL(U||P)=1.094 eff_sols=1.61 exact_p@1=0.455
+[rl] val: p@1=0.325 p@2=0.406 p@4=0.472 p@8=0.526 p@16=0.571 p@32=0.608 p@64=0.641 p@128=0.676 p@256=0.713 p@512=0.746 | distinct=1.52 coverage=0.660 KL(U||P)=0.981 eff_sols=1.60 exact_p@1=0.324
+timing base_eval=0.4s rl=3.8s eval=31.3s total=35.4s rl_sample=1.9s rl_update=1.8s
+saved results/mem/graph_s24000/s54_kl/novelty_s1.json
