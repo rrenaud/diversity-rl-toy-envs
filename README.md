@@ -365,6 +365,7 @@ scripts/mem2.sh, mem2_report.py  val-tuned KL and memorization checks on every n
 scripts/parity.py        new code vs a saved legacy result, paired by problem
 scripts/bench.py         per-part timings (sampling, update, eval) on CPU or GPU
 scripts/phase3.sh        run a list of sweeps ($SWEEPS) one after another; DEVICE=cuda (in a gpuq job) or cpu
+scripts/check_env.py     gate for a new env or base: prompt repeats, SFT leakage, GRPO pilot at two pool sizes -> results/env_check/
 scripts/check_tiny_bases.py  ported tiny-task envs vs the package's own base numbers
 results/report/          partial-results page: build_data.py + template -> partial_results.html (render.sh)
 checkpoints/             graph bases base1.pt (strong), weak0.pt (weak) + cached base evals;
