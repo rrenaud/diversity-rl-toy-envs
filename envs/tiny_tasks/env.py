@@ -36,7 +36,7 @@ class TinyTask(Env):
         self.prompt_len, self.max_new = T.prompt_len, T.out_len
         self.fixed = T.fixed
         test = _build_test(T, 2048, seed=12345)
-        excl = {tuple(p) for p, _ in test}
+        self._test_prompts = excl = {tuple(p) for p, _ in test}
         self.sols = {tuple(p): S for p, S in test}
         rl, rng, misses = [], np.random.default_rng(10_000 + seed), 0
         while len(rl) < n_rl and misses < 20 * n_rl:   # small prompt spaces (10-queens) run out first
@@ -80,8 +80,10 @@ class TinyTask(Env):
         return self.solution_tokens(problem, S[rng.randrange(len(S))])[0]
 
     def sft_sequence(self, rng):
-        p, o = self.T.sample_train(self._np_rng)
-        return p, o
+        while True:   # as in the package's train.py: never train on a test prompt (matters for 10-queens' small prompt space)
+            p, o = self.T.sample_train(self._np_rng)
+            if tuple(p) not in self._test_prompts:
+                return p, o
 
     def distance(self, problem, a, b):
         """Subset sum: Jaccard distance of the index sets. Others: normalized Hamming distance."""
