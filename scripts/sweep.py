@@ -65,7 +65,8 @@ PROGSYN_BASES = [(n, PROGSYN_COMMON.format(f"checkpoints/progsyn/{ck}.pt"), f"re
                  for n, ck in PROGSYN_RUNGS]
 PROGSYN_METHODS = {**PHASE1_METHODS, "novelty_sem": "--novelty 0.5 --distance sem", "gdw": "--grad_div 1.0"}
 
-# Baseline = GRPO + tuned KL-to-base (always). Grid per base; scripts/pick_kl.py picks one on the RL split and
+# Baseline = GRPO + tuned KL-to-base (always). Grid per base; scripts/pick_kl.py picks one (on val: MEM_SWEEPS, MEM2_SWEEPS;
+# the older kl_* sweeps below only evaluated the RL split) and
 # writes <dir>/tuned_kl.json; the "*_onkl" sweeps then run each method with that KL on top.
 KL_GRID = {f"kl{v:g}": f"--kl_base {v:g}" for v in [0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.5, 1.0]}
 ONKL_METHODS = {**{k: v for k, v in PHASE1_METHODS.items() if k != "grpo"}, "gdw": "--grad_div 1.0"}
@@ -233,6 +234,40 @@ for _b, _ck in G_BASES.items():
     G_SWEEPS[f"g_kl_{_b}"] = dict(common=_c, methods={"grpo": "", **KL_GRID}, seeds=[0, 1, 2], out=_d)
     G_SWEEPS[f"g_onkl_{_b}"] = onkl(_c, _d, MEM_METHODS)
 SWEEPS.update(G_SWEEPS)
+
+
+# Memorization due diligence, Phase 2 (PLAN_memorization.md): every non-progsyn base, KL picked on val. Cells:
+#   results/mem/<base>/full        today's RL pool: mem2_kl_<base> (GRPO + KL grid) -> pick on val -> mem2_onkl_<base>
+#   results/mem/latin_p60/p1000    same task and eval problems, RL pool 20,000 -> 1,000 (~13 draws per prompt, not ~0.6)
+#   results/mem/<base>/s<N>        small-pool core bases with N RL steps (~3 draws per prompt), on the full cell's KL
+# scripts/mem2.sh runs them. MEM2_SMOKE=1 makes every run tiny and writes to results/mem_smoke.
+MEM2_SMOKE = os.environ.get("MEM2_SMOKE") == "1"
+MEM2_ROOT = "results/mem" + ("_smoke" if MEM2_SMOKE else "")
+_M2_EXTRA = " --n_eval 16 --max_eval_problems 20" if MEM2_SMOKE else ""
+MEM2_BASES = {n: (c + MEM_EVAL + (" --n_val 624" if n.startswith("sts_") else "") + _M2_EXTRA, o)
+              for n, c, o in SUITE_ORDERED if not n.startswith("progsyn_")}   # name -> (flags, the older RL-split-KL dir)
+MEM2_POOLS = {"latin_p60": 1000}
+MEM2_STEPS = {"queens_p23": 134, "graph_s24000": 54}   # 3 draws x pool / 32 prompts per step
+MEM2_CELLS = {**{f"{n}/full": n for n in MEM2_BASES}, **{f"{n}/p{p}": n for n, p in MEM2_POOLS.items()}}
+
+
+def mem2_name(cell):
+    return cell.replace("/full", "").replace("/", "_")
+
+
+MEM2_SWEEPS = {}
+for _cell, _b in MEM2_CELLS.items():
+    _c = MEM2_BASES[_b][0] + (" --rl_steps 3" if MEM2_SMOKE else "")
+    if not _cell.endswith("/full"):
+        _c += f" --n_rl {MEM2_POOLS[_b]}"
+    _d = f"{MEM2_ROOT}/{_cell}"
+    MEM2_SWEEPS[f"mem2_kl_{mem2_name(_cell)}"] = dict(common=_c, methods={"grpo": "", **KL_GRID}, seeds=[0, 1, 2], out=_d)
+    MEM2_SWEEPS[f"mem2_onkl_{mem2_name(_cell)}"] = onkl(_c, _d)
+for _b, _n in MEM2_STEPS.items():
+    _c, _full, _d = MEM2_BASES[_b][0] + f" --rl_steps {3 if MEM2_SMOKE else _n}", f"{MEM2_ROOT}/{_b}/full", f"{MEM2_ROOT}/{_b}/s{_n}"
+    MEM2_SWEEPS[f"mem2_s_{_b}"] = dict(common=_c, methods={"grpo": ""}, seeds=[0, 1, 2], out=_d)
+    MEM2_SWEEPS[f"mem2_skl_{_b}"] = {**onkl(_c, _full, {"grpo": "", **ONKL_METHODS}), "out": _d + "_kl"}
+SWEEPS.update(MEM2_SWEEPS)
 
 
 def main():
