@@ -166,3 +166,22 @@ queens_p41 (after GRPO: +0.28 / +0.44); the other bases start within 0.03 of 0. 
 Decision: conclusions stand; the standing reference for every non-progsyn base is `results/mem/<base>/full_kl` (KL picked on val). For
 bases whose pick did not change, the method runs stay in the older `<dir>_kl`. Open: `scripts/tunedkl_table.py`, `env_value.py` and the
 frontier plots, with their outputs, still read the older RL-split references; the queens rows change most.
+
+## The check as a gate for new environments (2026-12-22; data: results/env_check/report.md)
+
+`scripts/check_env.py` runs these checks on a base before any bonus is run on it; its docstring has the rules and limits. The limits were
+set before the run. Final gpuq run: run-20261222T195040Z-907078b853 (36 new GRPO runs over this and the previous submission; the
+rest reused from Phases 1 and 2). It exits 1 when any base fails, so gpuq lists it as failed.
+
+- **Pass, 11 of 24:** latin (5 bases), sts (3), subset (2), sat. Repeats explain at most 39% of their coverage loss.
+- **Fail:** queens (3), graph (6), progsyn (4), all on draws per prompt and on the gap RL adds.
+- **Control:** the same 11 passing bases with the RL pool cut to 1,000. The gap limit catches 10; it misses subset (+0.027), where
+  RL does not improve pass@1 on unseen problems (0.14 before and after).
+- **Graph has a second problem:** the weak bases gain coverage under RL (0.49 -> 0.71 on graph_s24000) and graph_strong loses only 0.04. More
+  prompts alone would not make it a collapse benchmark.
+- **progsyn at pool 8,000** (1.6 draws) still collapses (repeats explain 13-19% of the loss), but only the 0.6M base meets the gap limit
+  (+0.04); the 4.8M bases add +0.10 to +0.15. The env has about 8,800 more valid specs, so it can't reach 12,800 as configured.
+- **10-queens' SFT sampler here did not exclude val / held-out prompts** (32% of samples hit one); fixed after this run, it now skips all
+  2,048 test prompts as the package's `train.py` does. The shipped bases were trained by the package's code, so no result changes. What is
+  left are only the 1,432 RL prompts, so a queens base trained here sees every RL prompt in SFT, like the shipped ones.
+- Stage 2's exact pass@1 is lower than the sampled one on StS (sts_mid 0.22 vs 0.29), on both sides alike; use it for the gap only.

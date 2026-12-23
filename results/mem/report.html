@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memorization check, phase 2</title>
+<meta name="claude:search" content="Results page for a memorization check on reinforcement-learning toy environments. It explains why memorization is a concern and how it is checked, compares KL strengths tuned on validation and training prompts, shows a controlled Latin-square test, screens environments for memorization, and plots diversity-bonus gains against how often prompts repeat. A research report with charts and tables.">
+<style>
+/* One column of findings; each chart sits under the claim it supports. */
+:root{--bg:#f7f9fa;--surface:#ffffff;--ink:#171b1f;--mute:#59636c;--rule:#d5dce1;--s1:#257de0;--s2:#f47230;--display:"Avenir Next","Segoe UI",system-ui,sans-serif;--body:"Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121518;--surface:#191919;--ink:#eceff1;--mute:#a1abb3;--rule:#353c42;--s1:#338ced;--s2:#e76624;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121518;--surface:#191919;--ink:#eceff1;--mute:#a1abb3;--rule:#353c42;--s1:#338ced;--s2:#e76624;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+main{max-width:920px;margin:0 auto;padding:40px 16px 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+h1,h2{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}h1{font-size:32px}h2{font-size:21px}
+p{margin:10px 0 0;max-width:68ch}ul,ol{margin:12px 0 0;padding-left:22px;max-width:68ch}li+li{margin-top:8px}.words th,.words td{text-align:left}.mute{color:var(--mute);font-size:14px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:18px}
+figure{margin:0;background:var(--surface);border:1px solid var(--rule);padding:16px;position:relative;min-width:0}
+figcaption{font-weight:600;font-size:15px;margin-bottom:8px}svg{width:100%;height:auto;display:block}svg text{fill:var(--mute);font:12px var(--body)}svg .v{fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-bottom:8px}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+.scroll{overflow-x:auto;margin-top:18px}table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:600;white-space:normal;vertical-align:bottom}.words td{white-space:normal}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:4px;display:none;z-index:2;max-width:240px}
+summary{cursor:pointer;margin-top:14px;color:var(--mute)}summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+</style></head><body><main>
+<header><h1>The method conclusions survive the memorization check</h1>
+<p>RL here revisits a fixed pool of prompts, so a small model can memorize answers. That could have weakened the baseline and made the diversity bonuses look better than they are. Across 20 bases outside progsyn, tuning on training prompts did weaken the queens baselines. The ranking of methods held.</p>
+<p class="mute">813 runs, 3 RL seeds per setting, 400 held-out problems × 512 samples. Coverage is the share of a problem's distinct solutions found. 22 December 2026.</p></header>
+
+<section><h2>Why memorization is a concern</h2>
+<p>This project asks which diversity bonuses stop RL from collapsing a model onto a few answers. Each toy problem has many correct solutions. A small model is first trained on examples (SFT), then trained with GRPO, which rewards correct answers. We measure how many distinct solutions it can still produce.</p>
+<p>A standard run draws 12,800 prompts (400 steps of 32) from a fixed pool. Graph has only 576 prompts to train on, so each comes up about 22 times. The Latin-square pool has 20,000, so most come up once or never. When a prompt keeps returning, the model can learn one correct answer to it by heart instead of getting better at the task.</p>
+<p>The first sign was accuracy that did not transfer. Before RL, most bases score about the same on training and unseen prompts. After GRPO, the ones with small pools do much better on the prompts they trained on:</p>
+<div class="scroll"><table><thead><tr><th>Base</th><th>Prompts in pool</th><th>Draws per prompt</th><th>pass@1, unseen</th><th>pass@1, training</th><th>Gap</th><th>Gap before RL</th></tr></thead><tbody>
+<tr><td>queens_p23</td><td>1,432</td><td>8.9</td><td>0.351</td><td>0.628</td><td>+0.28</td><td>+0.05</td></tr><tr><td>graph_s24000</td><td>576</td><td>22.2</td><td>0.604</td><td>0.778</td><td>+0.17</td><td>−0.03</td></tr><tr><td>latin_p60</td><td>20,000</td><td>0.6</td><td>0.710</td><td>0.740</td><td>+0.03</td><td>−0.00</td></tr><tr><td>sts_mid</td><td>19,375</td><td>0.7</td><td>0.597</td><td>0.585</td><td>−0.01</td><td>−0.00</td></tr></tbody></table></div>
+<p class="mute">Plain GRPO, mean of 3 seeds. pass@1 is the chance that one sampled answer is correct.</p>
+<p>Our results tables already used unseen problems, so their scores were not inflated. Memorization could still mislead us in three ways:</p>
+<ul>
+<li><strong>A baseline that is too weak.</strong> Every bonus is compared with GRPO plus a KL penalty, which holds the model near its starting point. We chose the penalty's strength by scores on training prompts. A stronger penalty slows memorization, so it looks costly there even when it costs little on unseen prompts. The choice could come out too small, which would flatter every bonus.</li>
+<li><strong>The wrong kind of collapse.</strong> Settling on one memorized answer per prompt also looks like lost diversity. If that caused most of the collapse, these environments would say little about larger models, which are harder to push into memorizing.</li>
+<li><strong>The wrong credit.</strong> A bonus might win only because it slows memorization, and that advantage could vanish with a larger prompt pool.</li>
+</ul></section>
+
+<section><h2>How we check</h2>
+<p>The problems used after SFT are split three ways, and each split has its own job:</p>
+<div class="scroll"><table class="words"><thead><tr><th>Split</th><th>Used for</th><th>Size</th></tr></thead><tbody>
+<tr><td>Training prompts</td><td>RL, and measuring the gap</td><td>576 to 20,000</td></tr><tr><td>Validation (new)</td><td>Choosing the KL strength</td><td>177 for graph, 624 elsewhere</td></tr><tr><td>Held-out</td><td>Reported results only</td><td>400</td></tr></tbody></table></div>
+<p>With those splits in place, each concern gets its own test:</p>
+<ol>
+<li><strong>Measure the gap.</strong> We report pass@1 on training prompts minus pass@1 on held-out problems for every run. A gap that grows during RL is the sign of memorization.</li>
+<li><strong>Choose the baseline again.</strong> We rerun the full range of KL strengths and choose on validation, then compare with the choice training prompts would have made. The rule is the same for both: the best mean pass@k, with pass@1 at most 2 points below plain GRPO. pass@k is the chance that at least one of k answers is correct.</li>
+<li><strong>Change only the repetition.</strong> We train one Latin-square base with 20,000 prompts and again with 1,000. The starting model, number of steps and test problems stay the same, so extra collapse comes from the smaller pool.</li>
+<li><strong>Retest the bonuses.</strong> We compare all six with the validation-chosen baseline. If their gains came from fighting memorization, they would shrink where prompts rarely repeat, even after allowing for how much coverage there was to win back.</li>
+</ol>
+<p class="mute">Names such as latin_p60 combine the task with the starting model: p60 means roughly 60% pass@1 before RL, and graph's s24000 means 24,000 SFT steps. Phase 1 ran the same check on progsyn, the program-synthesis task. This page covers the other 20 bases.</p></section>
+
+<section><h2>Tuning on training prompts hurt queens and little else</h2>
+<p>Validation picked a larger KL than the training prompts on 7 of 20 bases, the same on 13, and a smaller one on none. Only two of those differences are large. Graph's choice of no KL is real: all five weak-setup graph bases pick 0 on validation too.</p>
+<div class="scroll"><table><thead><tr><th>Base</th><th>Draws per prompt</th><th>KL, training prompts</th><th>KL, validation</th><th>Gain in mean pass@k</th></tr></thead><tbody>
+<tr><td>queens_p23</td><td>8.9</td><td>0</td><td>0.1</td><td>+0.139</td></tr><tr><td>queens_p15</td><td>8.9</td><td>0.05</td><td>0.1</td><td>+0.045</td></tr><tr><td>latin_p17</td><td>0.6</td><td>0.1</td><td>0.2</td><td>+0.004</td></tr><tr><td>queens_p41</td><td>8.9</td><td>0.02</td><td>0.05</td><td>+0.004</td></tr><tr><td>latin_p25</td><td>0.6</td><td>0.1</td><td>0.2</td><td>+0.001</td></tr><tr><td>graph_strong</td><td>13.6</td><td>0.01</td><td>0.03</td><td>+0.001</td></tr><tr><td>latin_p60</td><td>0.6</td><td>0.05</td><td>0.1</td><td>+0.000</td></tr></tbody></table></div>
+<p class="mute">The seven bases where the picks differ. Gain is on validation, between the two picks.</p></section>
+
+<section><h2>Memorization deepens collapse but does not cause most of it</h2>
+<p>The controlled test: one Latin-square base, the same test problems, and an RL pool of either 20,000 or 1,000 prompts. The small pool raises the train-minus-held-out gap in pass@1 from 0.03 to 0.23, and GRPO loses more coverage. With almost no repeats, GRPO still drops from 1.00 to 0.70.</p>
+<div class="charts"><figure style="grid-column:1/-1"><figcaption>Held-out coverage after RL, latin_p60</figcaption><div class="legend"><span><i style="background:var(--s1)"></i>20,000 prompts (0.6 draws each)</span><span><i style="background:var(--s2)"></i>1,000 prompts (12.8 draws each)</span></div><svg id="bars" viewBox="0 0 860 250" role="img" aria-label="Coverage with the large and small prompt pool: GRPO 0.70 and 0.55, with KL 0.98 and 0.92, with unlikeliness added 1.00 and 0.99"></svg></figure></div></section>
+
+<section><h2>Bonuses gain more on repeated prompts because more was lost</h2>
+<p>The average gain of the four main bonuses rises with how often prompts repeat (rank correlation 0.66). Measured as a share of the coverage the baseline lost, the pattern disappears (−0.09). Raw gains should not be compared between bases without that correction.</p>
+<div class="charts"><figure><figcaption>Coverage gained over GRPO + tuned KL</figcaption><svg id="raw" viewBox="0 0 420 290" role="img" aria-label="Scatter of raw coverage gain against draws per prompt, 24 bases, rising"></svg></figure><figure><figcaption>Share of lost coverage won back</figcaption><svg id="share" viewBox="0 0 420 290" role="img" aria-label="Scatter of share of lost coverage won back against draws per prompt, 15 bases, no trend"></svg></figure></div>
+<p class="mute">Includes four progsyn bases from phase 1. The right chart keeps the 15 bases whose baseline lost more than 0.03 coverage; weak-setup graph bases gain coverage under RL, so they have no share. Bases within a task are not independent.</p>
+<details><summary>Show the plotted values</summary><div class="scroll"><table><thead><tr><th>Base</th><th>Draws per prompt</th><th>Base coverage</th><th>GRPO + KL</th><th>Mean gain</th><th>Share won back</th></tr></thead><tbody id="tb"></tbody></table></div></details></section>
+
+<section><h2>Unlikeliness stays the strongest bonus</h2>
+<div class="scroll"><table><thead><tr><th>Method, on GRPO + tuned KL</th><th>Mean coverage gain</th><th>Best on</th><th>Gain above 3 SE on</th></tr></thead><tbody>
+<tr><td>Unlikeliness</td><td>+0.050</td><td>12 of 20</td><td>16 of 20</td></tr><tr><td>LOO-Eigen, gradients</td><td>+0.046</td><td>5</td><td>12</td></tr><tr><td>LOO-Eigen, base states</td><td>+0.038</td><td>2</td><td>13</td></tr><tr><td>Novelty</td><td>+0.037</td><td>1</td><td>9</td></tr><tr><td>Fake reward</td><td>+0.021</td><td>0</td><td>9</td></tr><tr><td>Gradient-distance weight</td><td>+0.004</td><td>0</td><td>3</td></tr></tbody></table></div>
+<p>Gains shrank where the KL rose, because the baseline got stronger. On queens_p23, unlikeliness went from +0.113 to +0.074.</p></section>
+
+<section><h2>The same check can screen new environments</h2>
+<p>We turned the check into a script, scripts/check_env.py, to run on a base before testing any bonus on it. It counts how often prompts repeat, looks for a gap before RL, then runs plain GRPO with a large and a small prompt pool where it can. On our 24 existing bases, 11 pass:</p>
+<div class="scroll"><table class="words"><thead><tr><th>Task</th><th>Bases passing</th><th>Draws per prompt</th><th>Gap added by RL</th><th>Coverage lost to RL</th><th>What it means</th></tr></thead><tbody>
+<tr><td>Latin squares</td><td>5 of 5</td><td>0.6</td><td>0.00 to 0.03</td><td>0.31 to 0.52</td><td>Good evidence</td></tr>
+<tr><td>StS puzzles</td><td>3 of 3</td><td>0.7</td><td>0.00</td><td>0.20 to 0.32</td><td>Good evidence</td></tr>
+<tr><td>Subset sum</td><td>2 of 2</td><td>0.6</td><td>0.00</td><td>0.33 to 0.48</td><td>Good evidence</td></tr>
+<tr><td>SAT</td><td>1 of 1</td><td>0.6</td><td>0.02</td><td>0.81</td><td>Good evidence</td></tr>
+<tr><td>Progsyn</td><td>0 of 4</td><td>11.9</td><td>0.30 to 0.38</td><td>0.31 to 0.53</td><td>Real collapse, heavy memorization</td></tr>
+<tr><td>10-queens</td><td>0 of 3</td><td>8.9</td><td>0.13 to 0.23</td><td>0.40 to 0.59</td><td>Can't separate the two</td></tr>
+<tr><td>Graph</td><td>0 of 6</td><td>13.6 to 22.2</td><td>0.09 to 0.20</td><td>Gains, or loses 0.04</td><td>Memorizes, barely collapses</td></tr></tbody></table></div>
+<p>To test the script itself, we cut the pool of each passing base to 1,000 prompts. The gap limit caught 10 of the 11. It missed one subset-sum base, where RL did not improve accuracy.</p>
+<p class="mute">Limits, set before the run: 1 draw per prompt, a gap of 0.03 before RL, 0.05 added by RL, and at least 0.10 coverage lost. They are judgment calls. Values use the planned pool; unseen means validation plus held-out problems.</p></section>
+
+<section><h2>Limits</h2>
+<p><strong>Queens starts with a gap.</strong> Its supervised training could see the RL prompts, though not the held-out ones. On queens_p41, 0.29 of the final 0.44 gap was there before RL.</p>
+<p><strong>The shorter runs do not settle anything.</strong> Cutting queens and graph to 3 draws per prompt also stops training early, so the smaller gains there have two possible causes.</p>
+<p><strong>The controlled test covers one base.</strong> Only the Latin pool could be shrunk while keeping everything else fixed in this round.</p>
+<p class="mute">Source: results/mem/REPORT_data.md, results/env_check/report.md and PLAN_memorization.md in the memorization-phase2 branch.</p></section>
+</main><div id="tip" role="status"></div>
+<script>
+const P=[{"n": "queens_p23", "d": 8.9, "g": 0.053, "base": 0.853, "ref": 0.634, "s": 0.242}, {"n": "graph_s24000", "d": 22.2, "g": 0.052, "base": 0.512, "ref": 0.698, "s": null}, {"n": "sts_mid", "d": 0.7, "g": 0.064, "base": 0.927, "ref": 0.792, "s": 0.475}, {"n": "latin_p60", "d": 0.6, "g": 0.012, "base": 0.999, "ref": 0.982, "s": null}, {"n": "sat", "d": 0.6, "g": 0.038, "base": 0.899, "ref": 0.583, "s": 0.119}, {"n": "subset_p14", "d": 0.6, "g": 0.009, "base": 0.902, "ref": 0.848, "s": 0.163}, {"n": "latin_p17", "d": 0.6, "g": -0.007, "base": 0.934, "ref": 0.917, "s": null}, {"n": "queens_p15", "d": 8.9, "g": 0.018, "base": 0.738, "ref": 0.597, "s": 0.125}, {"n": "graph", "d": 22.2, "g": 0.101, "base": 0.571, "ref": 0.714, "s": null}, {"n": "graph_strong", "d": 13.6, "g": 0.018, "base": 0.965, "ref": 0.943, "s": null}, {"n": "latin_p25", "d": 0.6, "g": 0.007, "base": 0.981, "ref": 0.967, "s": null}, {"n": "latin_p40", "d": 0.6, "g": 0.026, "base": 0.99, "ref": 0.932, "s": 0.44}, {"n": "latin_p50", "d": 0.6, "g": 0.022, "base": 0.997, "ref": 0.952, "s": 0.485}, {"n": "subset_p25", "d": 0.6, "g": 0.013, "base": 0.972, "ref": 0.867, "s": 0.121}, {"n": "queens_p41", "d": 8.9, "g": 0.157, "base": 0.835, "ref": 0.556, "s": 0.564}, {"n": "graph_s3000", "d": 22.2, "g": 0.065, "base": 0.592, "ref": 0.738, "s": null}, {"n": "graph_s6000", "d": 22.2, "g": 0.068, "base": 0.553, "ref": 0.736, "s": null}, {"n": "graph_s12000", "d": 22.2, "g": 0.063, "base": 0.486, "ref": 0.705, "s": null}, {"n": "sts_lo", "d": 0.7, "g": 0.051, "base": 0.834, "ref": 0.625, "s": 0.245}, {"n": "sts_hi", "d": 0.7, "g": 0.026, "base": 0.969, "ref": 0.913, "s": 0.462}, {"n": "progsyn_p08_0.6m", "d": 11.9, "g": 0.02, "base": 0.463, "ref": 0.29, "s": 0.118}, {"n": "progsyn_p15_4.8m", "d": 11.9, "g": 0.05, "base": 0.765, "ref": 0.385, "s": 0.131}, {"n": "progsyn_p32_4.8m", "d": 11.9, "g": 0.092, "base": 0.776, "ref": 0.447, "s": 0.279}, {"n": "progsyn_p46_4.8m", "d": 11.9, "g": 0.088, "base": 0.769, "ref": 0.506, "s": 0.337}],$=i=>document.getElementById(i),tip=$('tip');
+const hook=el=>el.querySelectorAll('[data-t]').forEach(m=>{const s=(x,y)=>{tip.textContent=m.dataset.t;tip.style.display='block';tip.style.left=Math.max(8,Math.min(x+12,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,y-40)+'px'};m.onpointermove=e=>s(e.clientX,e.clientY);m.onpointerleave=m.onblur=()=>tip.style.display='none';m.onfocus=()=>{const r=m.getBoundingClientRect();s(r.right,r.top)}});
+(()=>{const G=[['GRPO',.703,.547],['GRPO + KL 0.1',.982,.921],['+ unlikeliness',.996,.990]],y=v=>215-v*185;let h='';
+for(const t of[0,.25,.5,.75,1])h+=`<line x1="44" x2="850" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="36" y="${y(t)+4}" text-anchor="end">${t}</text>`;
+G.forEach((g,i)=>{const cx=180+i*270;[g[1],g[2]].forEach((v,j)=>{const x=cx-57+j*58,t=y(v);h+=`<path tabindex="0" data-t="${g[0]}, ${j?'1,000':'20,000'} prompts: ${v.toFixed(3)}" d="M${x} 215V${t+4}q0-4 4-4h48q4 0 4 4V215z" fill="var(--s${j+1})"/><text class="v" x="${x+28}" y="${t-6}" text-anchor="middle">${v.toFixed(2)}</text>`});h+=`<text x="${cx}" y="238" text-anchor="middle">${g[0]}</text>`});
+$('bars').innerHTML=h;hook($('bars'))})();
+function sc(id,k,lo,hi,ticks,f){const x=d=>50+Math.log(d/.5)/Math.log(60)*355,y=v=>240-(v-lo)/(hi-lo)*220;let h='';
+for(const t of ticks)h+=`<line x1="50" x2="405" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="42" y="${y(t)+4}" text-anchor="end">${f(t)}</text>`;
+for(const t of[.5,1,3,10,30])h+=`<text x="${x(t)}" y="258" text-anchor="middle">${t}</text>`;h+=`<text x="228" y="280" text-anchor="middle">RL draws per prompt (log scale)</text>`;
+P.filter(p=>p[k]!==null).forEach(p=>h+=`<circle tabindex="0" data-t="${p.n}: ${f(p[k])} at ${p.d} draws" cx="${x(p.d)}" cy="${y(p[k])}" r="5.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`);$(id).innerHTML=h;hook($(id))}
+sc('raw','g',-.02,.18,[0,.05,.1,.15],v=>v.toFixed(Math.abs(v*100%1)<1e-9||Math.abs(v*100%1-1)<1e-9?2:3));sc('share','s',0,.6,[0,.2,.4,.6],v=>Math.round(v*100)+'%');
+$('tb').innerHTML=P.map(p=>`<tr><td>${p.n}</td><td>${p.d}</td><td>${p.base.toFixed(3)}</td><td>${p.ref.toFixed(3)}</td><td>${p.g>=0?'+':'−'}${Math.abs(p.g).toFixed(3)}</td><td>${p.s===null?'':Math.round(p.s*100)+'%'}</td></tr>`).join('');
+</script></body></html>

@@ -1,0 +1,2702 @@
+{
+ "queens_p23": {
+  "pool": 1432,
+  "draws": 8.938547486033519,
+  "checks": [
+   [
+    "draws per prompt",
+    8.938547486033519,
+    null,
+    "FAIL",
+    "pool 1,432; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.33065,
+    null,
+    "unclear",
+    "stage 2 measures the effect"
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.3219,
+    null,
+    "FAIL",
+    "a base trained with this sampler sees the test prompts"
+   ],
+   [
+    "base gap",
+    0.05335243786524821,
+    0.008236587952254288,
+    "FAIL",
+    "pass@1 0.284 on 1000 RL, 0.231 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.22903483072916667,
+    0.014445770993306748,
+    "FAIL",
+    "pass@1 0.628 RL, 0.349 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.5878485126647375,
+    0.008440651219463755,
+    "unclear",
+    "coverage 0.859 -> 0.271 at pool 1,432 (8.9 draws); no low-repeat pool to rule out memorization"
+   ]
+  ],
+  "flags": "--env queens --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/queens/pass23.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    1432,
+    8.938547486033519,
+    {
+     "growth": 0.22903483072916667,
+     "growth_se": 0.014445770993306748,
+     "p1_rl": 0.6279150390625,
+     "p1_unseen": 0.3486678059895833,
+     "cov_base": 0.8589450292436415,
+     "cov": 0.271096516578904,
+     "loss": 0.5878485126647375,
+     "loss_se": 0.008440651219463755
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/queens_p23/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/queens_p23/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/queens_p23/full/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "graph_s24000": {
+  "pool": 576,
+  "draws": 22.22222222222222,
+  "checks": [
+   [
+    "draws per prompt",
+    22.22222222222222,
+    null,
+    "FAIL",
+    "pool 576; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.0016031999943084685,
+    0.02022747673060526,
+    "pass",
+    "pass@1 0.226 on 576 RL, 0.227 on 577 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.18227810988048818,
+    0.02590696129014482,
+    "FAIL",
+    "pass@1 0.778 RL, 0.602 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    -0.21167497051379203,
+    0.01865919033992737,
+    "FAIL",
+    "coverage 0.494 -> 0.705 at pool 576 (22.2 draws); too little to test bonuses on"
+   ]
+  ],
+  "flags": "--env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.1 --min_dist 4 --sft_steps 24000 --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/graph/weak_s24000.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    576,
+    22.22222222222222,
+    {
+     "growth": 0.18227810988048818,
+     "growth_se": 0.02590696129014482,
+     "p1_rl": 0.7780257161458334,
+     "p1_unseen": 0.6020612182264586,
+     "cov_base": 0.4937613152301194,
+     "cov": 0.7054362857439114,
+     "loss": -0.21167497051379203,
+     "loss_se": 0.01865919033992737
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/graph_s24000/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/graph_s24000/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/graph_s24000/full/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "sts_mid": {
+  "pool": 19375,
+  "draws": 0.6606451612903226,
+  "checks": [
+   [
+    "draws per prompt",
+    0.6606451612903226,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.006214338269119102,
+    0.008673008978677106,
+    "pass",
+    "pass@1 0.221 on 1000 RL, 0.215 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    -0.0027221679687500036,
+    0.017722521355656037,
+    "pass",
+    "pass@1 0.585 RL, 0.585 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.26725825216450216,
+    0.01211926357879765,
+    "pass",
+    "coverage 0.927 -> 0.660 at pool 19,375 (0.7 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.13033463821115432,
+    null,
+    "pass",
+    "loss 0.307 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env sts_puzzles --data envs/sts_puzzles/data/lethal_v1 --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/sts/lethal_s2000.pt --eval_splits heldout,rl,val --n_val 624",
+  "cells": [
+   [
+    "planned",
+    19375,
+    0.6606451612903226,
+    {
+     "growth": -0.0027221679687500036,
+     "growth_se": 0.017722521355656037,
+     "p1_rl": 0.5847623697916666,
+     "p1_unseen": 0.5849894205729167,
+     "cov_base": 0.9273395562770562,
+     "cov": 0.6600813041125542,
+     "loss": 0.26725825216450216,
+     "loss_se": 0.01211926357879765
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.2477433268229167,
+     "growth_se": 0.019785403767332902,
+     "p1_rl": 0.7968408203125,
+     "p1_unseen": 0.5466023763020833,
+     "cov_base": 0.9273395562770562,
+     "cov": 0.6200279581529581,
+     "loss": 0.30731159812409814,
+     "loss_se": 0.010371244811162444
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/sts_mid/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/sts_mid/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/sts_mid/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/sts_mid/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/sts_mid/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/sts_mid/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "latin_p60": {
+  "pool": 20000,
+  "draws": 0.64,
+  "checks": [
+   [
+    "draws per prompt",
+    0.64,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.0010565069382271197,
+    0.009198140947978687,
+    "pass",
+    "pass@1 0.611 on 1000 RL, 0.612 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.02519856770833333,
+    0.014939785166414789,
+    "pass",
+    "pass@1 0.740 RL, 0.720 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.3049470040954416,
+    0.02827620947212223,
+    "pass",
+    "coverage 0.999 -> 0.694 at pool 20,000 (0.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.33247757708687065,
+    null,
+    "pass",
+    "loss 0.457 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env latin --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/latin/pass60.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    20000,
+    0.64,
+    {
+     "growth": 0.02519856770833333,
+     "growth_se": 0.014939785166414789,
+     "p1_rl": 0.7397363281249999,
+     "p1_unseen": 0.7200528971354166,
+     "cov_base": 0.9988913690476191,
+     "cov": 0.6939443649521775,
+     "loss": 0.3049470040954416,
+     "loss_se": 0.02827620947212223
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.2234269205729167,
+     "growth_se": 0.013030877508297263,
+     "p1_rl": 0.9251334635416666,
+     "p1_unseen": 0.7072216796875,
+     "cov_base": 0.9988913690476191,
+     "cov": 0.5420572708541459,
+     "loss": 0.45683409819347315,
+     "loss_se": 0.014170091848034442
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/latin_p60/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/latin_p60/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/latin_p60/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/mem/latin_p60/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/latin_p60/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/latin_p60/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "sat": {
+  "pool": 20000,
+  "draws": 0.64,
+  "checks": [
+   [
+    "draws per prompt",
+    0.64,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.004895960751064604,
+    0.003922490895602745,
+    "pass",
+    "pass@1 0.153 on 1000 RL, 0.148 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.014677734374999992,
+    0.01707256823244936,
+    "pass",
+    "pass@1 0.285 RL, 0.262 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.8104136567245286,
+    0.014260794803919785,
+    "pass",
+    "coverage 0.903 -> 0.092 at pool 20,000 (0.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.005175214026516106,
+    null,
+    "pass",
+    "loss 0.815 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env sat --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/sat/pass15.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    20000,
+    0.64,
+    {
+     "growth": 0.014677734374999992,
+     "growth_se": 0.01707256823244936,
+     "p1_rl": 0.28482747395833335,
+     "p1_unseen": 0.26193684895833336,
+     "cov_base": 0.9026759858172202,
+     "cov": 0.0922623290926915,
+     "loss": 0.8104136567245286,
+     "loss_se": 0.014260794803919785
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.08424560546875,
+     "growth_se": 0.018466756382608286,
+     "p1_rl": 0.3768489583333334,
+     "p1_unseen": 0.28439046223958336,
+     "cov_base": 0.9026759858172202,
+     "cov": 0.08804644687635035,
+     "loss": 0.8146295389408698,
+     "loss_se": 0.004209359170528252
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/sat/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/sat/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/sat/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/sat/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/sat/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/sat/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "subset": {
+  "pool": 20000,
+  "draws": 0.64,
+  "checks": [
+   [
+    "draws per prompt",
+    0.64,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.0022621507286521847,
+    0.0023466309831197255,
+    "pass",
+    "pass@1 0.138 on 1000 RL, 0.141 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.0030883789062499992,
+    0.004454811386874147,
+    "pass",
+    "pass@1 0.108 RL, 0.109 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.47850680339926727,
+    0.10886981456481926,
+    "pass",
+    "coverage 0.900 -> 0.422 at pool 20,000 (0.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.06774325593289365,
+    null,
+    "pass",
+    "loss 0.513 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env subset --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/subset/pass14.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    20000,
+    0.64,
+    {
+     "growth": 0.0030883789062499992,
+     "growth_se": 0.004454811386874147,
+     "p1_rl": 0.10841634114583333,
+     "p1_unseen": 0.10852376302083333,
+     "cov_base": 0.900292082075898,
+     "cov": 0.4217852786766306,
+     "loss": 0.47850680339926727,
+     "loss_se": 0.10886981456481926
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.026848144531250003,
+     "growth_se": 0.010546426691783052,
+     "p1_rl": 0.16493815104166668,
+     "p1_unseen": 0.14128580729166665,
+     "cov_base": 0.900292082075898,
+     "cov": 0.38701416111207493,
+     "loss": 0.5132779209638231,
+     "loss_se": 0.024818587851499246
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/subset/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/subset/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/subset/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/subset/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/subset/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/subset/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "latin": {
+  "pool": 20000,
+  "draws": 0.64,
+  "checks": [
+   [
+    "draws per prompt",
+    0.64,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.0008943356880830311,
+    0.005387378683624437,
+    "pass",
+    "pass@1 0.161 on 1000 RL, 0.162 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.0011645507812500001,
+    0.00813880722312019,
+    "pass",
+    "pass@1 0.166 RL, 0.173 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.5189880206598957,
+    0.013117584756836049,
+    "pass",
+    "coverage 0.927 -> 0.408 at pool 20,000 (0.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.22437060273535514,
+    null,
+    "pass",
+    "loss 0.669 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env latin --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/latin/pass17.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    20000,
+    0.64,
+    {
+     "growth": 0.0011645507812500001,
+     "growth_se": 0.00813880722312019,
+     "p1_rl": 0.16594726562499998,
+     "p1_unseen": 0.17304199218750002,
+     "cov_base": 0.9271647961413585,
+     "cov": 0.408176775481463,
+     "loss": 0.5189880206598957,
+     "loss_se": 0.013117584756836049
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.12006673177083332,
+     "growth_se": 0.015473081167264785,
+     "p1_rl": 0.27769531249999996,
+     "p1_unseen": 0.16588785807291667,
+     "cov_base": 0.9271647961413585,
+     "cov": 0.25804624224155476,
+     "loss": 0.6691185538998039,
+     "loss_se": 0.00949983627777812
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/latin/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/latin/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/latin/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/latin/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/latin/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/latin/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "queens": {
+  "pool": 1432,
+  "draws": 8.938547486033519,
+  "checks": [
+   [
+    "draws per prompt",
+    8.938547486033519,
+    null,
+    "FAIL",
+    "pool 1,432; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.33065,
+    null,
+    "unclear",
+    "stage 2 measures the effect"
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.3219,
+    null,
+    "FAIL",
+    "a base trained with this sampler sees the test prompts"
+   ],
+   [
+    "base gap",
+    0.0068446334872564185,
+    0.006704527536303862,
+    "pass",
+    "pass@1 0.158 on 1000 RL, 0.151 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.12770914713541667,
+    0.017718590602424235,
+    "FAIL",
+    "pass@1 0.324 RL, 0.200 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.5916256939439211,
+    0.00926172969544948,
+    "unclear",
+    "coverage 0.747 -> 0.155 at pool 1,432 (8.9 draws); no low-repeat pool to rule out memorization"
+   ]
+  ],
+  "flags": "--env queens --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/queens/pass15.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    1432,
+    8.938547486033519,
+    {
+     "growth": 0.12770914713541667,
+     "growth_se": 0.017718590602424235,
+     "p1_rl": 0.32412109375000003,
+     "p1_unseen": 0.19953694661458335,
+     "cov_base": 0.7469919945573003,
+     "cov": 0.15536630061337922,
+     "loss": 0.5916256939439211,
+     "loss_se": 0.00926172969544948
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/queens/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/queens/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/queens/full/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "graph": {
+  "pool": 576,
+  "draws": 22.22222222222222,
+  "checks": [
+   [
+    "draws per prompt",
+    22.22222222222222,
+    null,
+    "FAIL",
+    "pool 576; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.012163280109767582,
+    0.01653212883440288,
+    "pass",
+    "pass@1 0.188 on 576 RL, 0.176 on 577 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.1855779292361713,
+    0.03043296098593933,
+    "FAIL",
+    "pass@1 0.824 RL, 0.621 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    -0.17943633649872817,
+    0.019535478334469652,
+    "FAIL",
+    "coverage 0.548 -> 0.728 at pool 576 (22.2 draws); too little to test bonuses on"
+   ]
+  ],
+  "flags": "--env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.1 --min_dist 4 --sft_steps 1500 --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/weak0.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    576,
+    22.22222222222222,
+    {
+     "growth": 0.1855779292361713,
+     "growth_se": 0.03043296098593933,
+     "p1_rl": 0.8236328125,
+     "p1_unseen": 0.621118573079145,
+     "cov_base": 0.5481649705003258,
+     "cov": 0.7276013069990539,
+     "loss": -0.17943633649872817,
+     "loss_se": 0.019535478334469652
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/graph/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/graph/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/graph/full/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "graph_strong": {
+  "pool": 939,
+  "draws": 13.631522896698616,
+  "checks": [
+   [
+    "draws per prompt",
+    13.631522896698616,
+    null,
+    "FAIL",
+    "pool 939; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.01447091755770702,
+    0.014110021447048728,
+    "pass",
+    "pass@1 0.699 on 939 RL, 0.713 on 940 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.09438232421875,
+    0.016005098914147142,
+    "FAIL",
+    "pass@1 0.968 RL, 0.884 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.0424626103063603,
+    0.006265579840886068,
+    "FAIL",
+    "coverage 0.968 -> 0.926 at pool 939 (13.6 draws); too little to test bonuses on"
+   ]
+  ],
+  "flags": "--env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.25 --min_dist 3 --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/base1.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    939,
+    13.631522896698616,
+    {
+     "growth": 0.09438232421875,
+     "growth_se": 0.016005098914147142,
+     "p1_rl": 0.9682438151041667,
+     "p1_unseen": 0.8841446940104166,
+     "cov_base": 0.9684903218717557,
+     "cov": 0.9260277115653953,
+     "loss": 0.0424626103063603,
+     "loss_se": 0.006265579840886068
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/graph_strong/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/graph_strong/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/graph_strong/full/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "latin_p25": {
+  "pool": 20000,
+  "draws": 0.64,
+  "checks": [
+   [
+    "draws per prompt",
+    0.64,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.004150344210962109,
+    0.007383693417854049,
+    "pass",
+    "pass@1 0.273 on 1000 RL, 0.269 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.007482910156250001,
+    0.012352114933968102,
+    "pass",
+    "pass@1 0.320 RL, 0.317 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.46210272279803527,
+    0.02180985716863029,
+    "pass",
+    "coverage 0.983 -> 0.521 at pool 20,000 (0.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.332217409209587,
+    null,
+    "pass",
+    "loss 0.692 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env latin --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/latin/pass25.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    20000,
+    0.64,
+    {
+     "growth": 0.007482910156250001,
+     "growth_se": 0.012352114933968102,
+     "p1_rl": 0.3203938802083333,
+     "p1_unseen": 0.3172762044270833,
+     "cov_base": 0.9828395796911421,
+     "cov": 0.5207368568931069,
+     "loss": 0.46210272279803527,
+     "loss_se": 0.02180985716863029
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.23369140625000004,
+     "growth_se": 0.018927636909447352,
+     "p1_rl": 0.5287532552083333,
+     "p1_unseen": 0.2994270833333333,
+     "cov_base": 0.9828395796911421,
+     "cov": 0.2908438176406926,
+     "loss": 0.6919957620504494,
+     "loss_se": 0.01150320995705958
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/latin_p25/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/latin_p25/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/latin_p25/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/latin_p25/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/latin_p25/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/latin_p25/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "latin_p40": {
+  "pool": 20000,
+  "draws": 0.64,
+  "checks": [
+   [
+    "draws per prompt",
+    0.64,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.007086474861465464,
+    0.008677380997135381,
+    "pass",
+    "pass@1 0.403 on 1000 RL, 0.410 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.0017521158854166667,
+    0.01494624927487667,
+    "pass",
+    "pass@1 0.479 RL, 0.497 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.4025920003029378,
+    0.007627393972216823,
+    "pass",
+    "coverage 0.988 -> 0.586 at pool 20,000 (0.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.35368635297801243,
+    null,
+    "pass",
+    "loss 0.623 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env latin --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/latin/pass40.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    20000,
+    0.64,
+    {
+     "growth": 0.0017521158854166667,
+     "growth_se": 0.01494624927487667,
+     "p1_rl": 0.479091796875,
+     "p1_unseen": 0.4966634114583333,
+     "cov_base": 0.9881305161852035,
+     "cov": 0.5855385158822659,
+     "loss": 0.4025920003029378,
+     "loss_se": 0.007627393972216823
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.31369628906249997,
+     "growth_se": 0.01865121360638973,
+     "p1_rl": 0.7633447265625,
+     "p1_unseen": 0.46897216796874996,
+     "cov_base": 0.9881305161852035,
+     "cov": 0.3652255192723942,
+     "loss": 0.6229049969128094,
+     "loss_se": 0.008455607826518344
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/latin_p40/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/latin_p40/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/latin_p40/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/latin_p40/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/latin_p40/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/latin_p40/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "latin_p50": {
+  "pool": 20000,
+  "draws": 0.64,
+  "checks": [
+   [
+    "draws per prompt",
+    0.64,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.007152343966076891,
+    0.00904913484429791,
+    "pass",
+    "pass@1 0.502 on 1000 RL, 0.495 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.029727376302083334,
+    0.015780873662079656,
+    "pass",
+    "pass@1 0.629 RL, 0.602 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.3304785862285862,
+    0.021886122233455686,
+    "pass",
+    "coverage 0.997 -> 0.666 at pool 20,000 (0.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.3913711438994769,
+    null,
+    "pass",
+    "loss 0.543 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env latin --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/latin/pass50.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    20000,
+    0.64,
+    {
+     "growth": 0.029727376302083334,
+     "growth_se": 0.015780873662079656,
+     "p1_rl": 0.6291276041666666,
+     "p1_unseen": 0.6015169270833333,
+     "cov_base": 0.9969001736111112,
+     "cov": 0.6664215873825249,
+     "loss": 0.3304785862285862,
+     "loss_se": 0.021886122233455686
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.28955810546875,
+     "growth_se": 0.015173108778424226,
+     "p1_rl": 0.8742431640624999,
+     "p1_unseen": 0.5868017578125001,
+     "cov_base": 0.9969001736111112,
+     "cov": 0.4539114820364821,
+     "loss": 0.542988691574629,
+     "loss_se": 0.007601213798589053
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/latin_p50/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/latin_p50/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/latin_p50/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/latin_p50/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/latin_p50/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/latin_p50/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "subset_p25": {
+  "pool": 20000,
+  "draws": 0.64,
+  "checks": [
+   [
+    "draws per prompt",
+    0.64,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.003548179009173591,
+    0.003463456951989734,
+    "pass",
+    "pass@1 0.221 on 1000 RL, 0.225 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.0017578124999999996,
+    0.008004892014493293,
+    "pass",
+    "pass@1 0.308 RL, 0.314 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.3299087302202248,
+    0.02734692181130444,
+    "pass",
+    "coverage 0.972 -> 0.642 at pool 20,000 (0.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.3343056400087534,
+    null,
+    "pass",
+    "loss 0.496 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env subset --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/subset/pass25.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    20000,
+    0.64,
+    {
+     "growth": 0.0017578124999999996,
+     "growth_se": 0.008004892014493293,
+     "p1_rl": 0.308125,
+     "p1_unseen": 0.31421142578125,
+     "cov_base": 0.972256459182616,
+     "cov": 0.6423477289623912,
+     "loss": 0.3299087302202248,
+     "loss_se": 0.02734692181130444
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.08279378255208335,
+     "growth_se": 0.011208082803628044,
+     "p1_rl": 0.38331705729166665,
+     "p1_unseen": 0.3083675130208334,
+     "cov_base": 0.972256459182616,
+     "cov": 0.47667057165224413,
+     "loss": 0.49558588753037186,
+     "loss_se": 0.04236490097427858
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/subset_p25/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/subset_p25/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/subset_p25/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/subset_p25/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/subset_p25/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/subset_p25/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "queens_p41": {
+  "pool": 1432,
+  "draws": 8.938547486033519,
+  "checks": [
+   [
+    "draws per prompt",
+    8.938547486033519,
+    null,
+    "FAIL",
+    "pool 1,432; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.33065,
+    null,
+    "unclear",
+    "stage 2 measures the effect"
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.3219,
+    null,
+    "FAIL",
+    "a base trained with this sampler sees the test prompts"
+   ],
+   [
+    "base gap",
+    0.28419576490987536,
+    0.00900245632329675,
+    "FAIL",
+    "pass@1 0.691 on 1000 RL, 0.406 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.1429378255208333,
+    0.011090882270642564,
+    "FAIL",
+    "pass@1 0.941 RL, 0.516 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.4033592285232584,
+    0.006562787394301336,
+    "unclear",
+    "coverage 0.836 -> 0.433 at pool 1,432 (8.9 draws); no low-repeat pool to rule out memorization"
+   ]
+  ],
+  "flags": "--env queens --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/tiny/queens/pass41.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    1432,
+    8.938547486033519,
+    {
+     "growth": 0.1429378255208333,
+     "growth_se": 0.011090882270642564,
+     "p1_rl": 0.9414501953125001,
+     "p1_unseen": 0.5161588541666666,
+     "cov_base": 0.8364301538055934,
+     "cov": 0.43307092528233504,
+     "loss": 0.4033592285232584,
+     "loss_se": 0.006562787394301336
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/queens_p41/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/queens_p41/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/queens_p41/full/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "graph_s3000": {
+  "pool": 576,
+  "draws": 22.22222222222222,
+  "checks": [
+   [
+    "draws per prompt",
+    22.22222222222222,
+    null,
+    "FAIL",
+    "pool 576; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.001023108226335362,
+    0.016604995653018897,
+    "pass",
+    "pass@1 0.189 on 576 RL, 0.190 on 577 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.19495833107668972,
+    0.02359004401732056,
+    "FAIL",
+    "pass@1 0.805 RL, 0.606 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    -0.16079295006937988,
+    0.022473437124920184,
+    "FAIL",
+    "coverage 0.575 -> 0.735 at pool 576 (22.2 draws); too little to test bonuses on"
+   ]
+  ],
+  "flags": "--env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.1 --min_dist 4 --sft_steps 3000 --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/graph/weak_s3000.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    576,
+    22.22222222222222,
+    {
+     "growth": 0.19495833107668972,
+     "growth_se": 0.02359004401732056,
+     "p1_rl": 0.8051025390625001,
+     "p1_unseen": 0.6061931325823223,
+     "cov_base": 0.5746813556172309,
+     "cov": 0.7354743056866107,
+     "loss": -0.16079295006937988,
+     "loss_se": 0.022473437124920184
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/graph_s3000/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/graph_s3000/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/graph_s3000/full/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "graph_s6000": {
+  "pool": 576,
+  "draws": 22.22222222222222,
+  "checks": [
+   [
+    "draws per prompt",
+    22.22222222222222,
+    null,
+    "FAIL",
+    "pool 576; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.013744233417384982,
+    0.017775265523010304,
+    "pass",
+    "pass@1 0.209 on 576 RL, 0.196 on 577 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.17700186568006213,
+    0.02678827240287852,
+    "FAIL",
+    "pass@1 0.796 RL, 0.603 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    -0.18862378634908963,
+    0.02008378364831996,
+    "FAIL",
+    "coverage 0.539 -> 0.727 at pool 576 (22.2 draws); too little to test bonuses on"
+   ]
+  ],
+  "flags": "--env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.1 --min_dist 4 --sft_steps 6000 --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/graph/weak_s6000.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    576,
+    22.22222222222222,
+    {
+     "growth": 0.17700186568006213,
+     "growth_se": 0.02678827240287852,
+     "p1_rl": 0.7959733072916667,
+     "p1_unseen": 0.6034264875794338,
+     "cov_base": 0.5387047744283445,
+     "cov": 0.7273285607774342,
+     "loss": -0.18862378634908963,
+     "loss_se": 0.02008378364831996
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/graph_s6000/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/graph_s6000/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/graph_s6000/full/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "graph_s12000": {
+  "pool": 576,
+  "draws": 22.22222222222222,
+  "checks": [
+   [
+    "draws per prompt",
+    22.22222222222222,
+    null,
+    "FAIL",
+    "pool 576; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.0065991793072898985,
+    0.019814738234346454,
+    "pass",
+    "pass@1 0.238 on 576 RL, 0.231 on 577 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.1972742058871317,
+    0.025387329749675166,
+    "FAIL",
+    "pass@1 0.800 RL, 0.599 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    -0.21528904291036008,
+    0.020436490210699897,
+    "FAIL",
+    "coverage 0.484 -> 0.699 at pool 576 (22.2 draws); too little to test bonuses on"
+   ]
+  ],
+  "flags": "--env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.1 --min_dist 4 --sft_steps 12000 --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/graph/weak_s12000.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    576,
+    22.22222222222222,
+    {
+     "growth": 0.1972742058871317,
+     "growth_se": 0.025387329749675166,
+     "p1_rl": 0.8000585937499999,
+     "p1_unseen": 0.5994265868717504,
+     "cov_base": 0.48418870990361457,
+     "cov": 0.6994777528139746,
+     "loss": -0.21528904291036008,
+     "loss_se": 0.020436490210699897
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/graph_s12000/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/graph_s12000/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/graph_s12000/full/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "sts_lo": {
+  "pool": 19375,
+  "draws": 0.6606451612903226,
+  "checks": [
+   [
+    "draws per prompt",
+    0.6606451612903226,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.004568094589861363,
+    0.006025753299427067,
+    "pass",
+    "pass@1 0.123 on 1000 RL, 0.118 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    -0.0019075520833333193,
+    0.019982240550665994,
+    "pass",
+    "pass@1 0.447 RL, 0.451 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.31902556818181815,
+    0.03972439931216981,
+    "pass",
+    "coverage 0.821 -> 0.502 at pool 19,375 (0.7 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.045211455501325104,
+    null,
+    "pass",
+    "loss 0.334 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env sts_puzzles --data envs/sts_puzzles/data/lethal_v1 --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/sts/lethal_s750.pt --eval_splits heldout,rl,val --n_val 624",
+  "cells": [
+   [
+    "planned",
+    19375,
+    0.6606451612903226,
+    {
+     "growth": -0.0019075520833333193,
+     "growth_se": 0.019982240550665994,
+     "p1_rl": 0.44749511718750007,
+     "p1_unseen": 0.4508870442708333,
+     "cov_base": 0.8213943452380952,
+     "cov": 0.502368777056277,
+     "loss": 0.31902556818181815,
+     "loss_se": 0.03972439931216981
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.2233292643229167,
+     "growth_se": 0.019997242378915377,
+     "p1_rl": 0.6425618489583335,
+     "p1_unseen": 0.4207169596354167,
+     "cov_base": 0.8213943452380952,
+     "cov": 0.4872621753246753,
+     "loss": 0.33413216991341993,
+     "loss_se": 0.013712048544727618
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/sts_lo/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/sts_lo/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/sts_lo/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/sts_lo/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/sts_lo/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/sts_lo/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "sts_hi": {
+  "pool": 19375,
+  "draws": 0.6606451612903226,
+  "checks": [
+   [
+    "draws per prompt",
+    0.6606451612903226,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.010512745944382007,
+    0.011320031127027124,
+    "pass",
+    "pass@1 0.362 on 1000 RL, 0.351 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.002561848958333344,
+    0.015348813870877914,
+    "pass",
+    "pass@1 0.719 RL, 0.720 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.19527141955266955,
+    0.01569608806102137,
+    "pass",
+    "coverage 0.969 -> 0.774 at pool 19,375 (0.7 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.16193318556385194,
+    null,
+    "pass",
+    "loss 0.233 at 12.8 draws"
+   ]
+  ],
+  "flags": "--env sts_puzzles --data envs/sts_puzzles/data/lethal_v1 --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/sts/lethal_s8000.pt --eval_splits heldout,rl,val --n_val 624",
+  "cells": [
+   [
+    "planned",
+    19375,
+    0.6606451612903226,
+    {
+     "growth": 0.002561848958333344,
+     "growth_se": 0.015348813870877914,
+     "p1_rl": 0.7194531249999999,
+     "p1_unseen": 0.7203043619791667,
+     "cov_base": 0.9694314123376622,
+     "cov": 0.7741599927849927,
+     "loss": 0.19527141955266955,
+     "loss_se": 0.01569608806102137
+    }
+   ],
+   [
+    "small",
+    1000,
+    12.8,
+    {
+     "growth": 0.21222005208333336,
+     "growth_se": 0.015473534905529435,
+     "p1_rl": 0.9168212890625002,
+     "p1_unseen": 0.7080143229166667,
+     "cov_base": 0.9694314123376622,
+     "cov": 0.7364292027417026,
+     "loss": 0.2330022095959596,
+     "loss_se": 0.010502739291339191
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/mem/sts_hi/full/grpo_s0.json",
+     null
+    ],
+    [
+     "results/mem/sts_hi/full/grpo_s1.json",
+     null
+    ],
+    [
+     "results/mem/sts_hi/full/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/sts_hi/p1000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/sts_hi/p1000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/sts_hi/p1000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "pass"
+ },
+ "progsyn_p08_0.6m": {
+  "pool": 1074,
+  "draws": 11.91806331471136,
+  "checks": [
+   [
+    "draws per prompt",
+    11.91806331471136,
+    null,
+    "FAIL",
+    "pool 1,074; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    0.001429250031187046,
+    0.004322096792089309,
+    "pass",
+    "pass@1 0.072 on 1000 RL, 0.071 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.323544921875,
+    0.020087800382891683,
+    "FAIL",
+    "pass@1 0.480 RL, 0.160 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.2690613576918724,
+    0.010636192055558236,
+    "pass",
+    "coverage 0.458 -> 0.189 at pool 8,000 (1.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.1437159424940706,
+    null,
+    "pass",
+    "loss 0.314 at 11.9 draws"
+   ]
+  ],
+  "flags": "--env progsyn --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/progsyn/base_s8k.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    1074,
+    11.91806331471136,
+    {
+     "growth": 0.323544921875,
+     "growth_se": 0.020087800382891683,
+     "p1_rl": 0.4804899088541666,
+     "p1_unseen": 0.16005045572916668,
+     "cov_base": 0.45846602437595096,
+     "cov": 0.1442462799659491,
+     "loss": 0.3142197444100018,
+     "loss_se": 0.009261076068669636
+    }
+   ],
+   [
+    "large",
+    8000,
+    1.6,
+    {
+     "growth": 0.03929606119791667,
+     "growth_se": 0.017173485978825016,
+     "p1_rl": 0.2062418619791667,
+     "p1_unseen": 0.17005126953125002,
+     "cov_base": 0.45846602437595096,
+     "cov": 0.18940466668407846,
+     "loss": 0.2690613576918724,
+     "loss_se": 0.010636192055558236
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/progsyn_mem/progsyn_p08_0.6m/p1074/grpo_s0.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p08_0.6m/p1074/grpo_s1.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p08_0.6m/p1074/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/progsyn_mem/progsyn_p08_0.6m/p8000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p08_0.6m/p8000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p08_0.6m/p8000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "progsyn_p15_4.8m": {
+  "pool": 1074,
+  "draws": 11.91806331471136,
+  "checks": [
+   [
+    "draws per prompt",
+    11.91806331471136,
+    null,
+    "FAIL",
+    "pool 1,074; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.0010529087887655164,
+    0.005057726063244625,
+    "pass",
+    "pass@1 0.139 on 1000 RL, 0.140 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.38421712239583333,
+    0.01804205780376142,
+    "FAIL",
+    "pass@1 0.740 RL, 0.362 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.45976111997343616,
+    0.00805663925425911,
+    "pass",
+    "coverage 0.767 -> 0.307 at pool 8,000 (1.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.1247132123785456,
+    null,
+    "pass",
+    "loss 0.525 at 11.9 draws"
+   ]
+  ],
+  "flags": "--env progsyn --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/progsyn/big_s8000.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    1074,
+    11.91806331471136,
+    {
+     "growth": 0.38421712239583333,
+     "growth_se": 0.01804205780376142,
+     "p1_rl": 0.7402115885416666,
+     "p1_unseen": 0.3616658528645833,
+     "cov_base": 0.7667038460926329,
+     "cov": 0.24143472690163867,
+     "loss": 0.5252691191909942,
+     "loss_se": 0.008165961557151106
+    }
+   ],
+   [
+    "large",
+    8000,
+    1.6,
+    {
+     "growth": 0.10164876302083332,
+     "growth_se": 0.018787642199306946,
+     "p1_rl": 0.4830013020833333,
+     "p1_unseen": 0.38702392578125,
+     "cov_base": 0.7667038460926329,
+     "cov": 0.3069427261191967,
+     "loss": 0.45976111997343616,
+     "loss_se": 0.00805663925425911
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/progsyn_mem/progsyn_p15_4.8m/p1074/grpo_s0.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p15_4.8m/p1074/grpo_s1.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p15_4.8m/p1074/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/progsyn_p15_4.8m/p8000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/progsyn_p15_4.8m/p8000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/progsyn_p15_4.8m/p8000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "progsyn_p32_4.8m": {
+  "pool": 1074,
+  "draws": 11.91806331471136,
+  "checks": [
+   [
+    "draws per prompt",
+    11.91806331471136,
+    null,
+    "FAIL",
+    "pool 1,074; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.0031881618430133485,
+    0.00973864093658341,
+    "pass",
+    "pass@1 0.314 on 1000 RL, 0.317 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.3651432291666667,
+    0.016558206865083264,
+    "FAIL",
+    "pass@1 0.887 RL, 0.540 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.3794773444488518,
+    0.008570139274846372,
+    "pass",
+    "coverage 0.779 -> 0.400 at pool 8,000 (1.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.15313625112068474,
+    null,
+    "pass",
+    "loss 0.448 at 11.9 draws"
+   ]
+  ],
+  "flags": "--env progsyn --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/progsyn/big_s24000.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    1074,
+    11.91806331471136,
+    {
+     "growth": 0.3651432291666667,
+     "growth_se": 0.016558206865083264,
+     "p1_rl": 0.8871923828125,
+     "p1_unseen": 0.5399080403645833,
+     "cov_base": 0.7792728123592095,
+     "cov": 0.33117552994391225,
+     "loss": 0.4480972824152971,
+     "loss_se": 0.008898365714157098
+    }
+   ],
+   [
+    "large",
+    8000,
+    1.6,
+    {
+     "growth": 0.15268961588541666,
+     "growth_se": 0.01577853201796692,
+     "p1_rl": 0.6746419270833334,
+     "p1_unseen": 0.5398111979166668,
+     "cov_base": 0.7792728123592095,
+     "cov": 0.3997954679103576,
+     "loss": 0.3794773444488518,
+     "loss_se": 0.008570139274846372
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/progsyn_mem/progsyn_p32_4.8m/p1074/grpo_s0.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p32_4.8m/p1074/grpo_s1.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p32_4.8m/p1074/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/progsyn_mem/progsyn_p32_4.8m/p8000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p32_4.8m/p8000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p32_4.8m/p8000/grpo_s2.json",
+     null
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ },
+ "progsyn_p46_4.8m": {
+  "pool": 1074,
+  "draws": 11.91806331471136,
+  "checks": [
+   [
+    "draws per prompt",
+    11.91806331471136,
+    null,
+    "FAIL",
+    "pool 1,074; needs 12,800"
+   ],
+   [
+    "splits disjoint",
+    0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits RL prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "SFT sampler hits unseen prompts",
+    0.0,
+    null,
+    "pass",
+    ""
+   ],
+   [
+    "base gap",
+    -0.012380684116645946,
+    0.011556722702105983,
+    "pass",
+    "pass@1 0.429 on 1000 RL, 0.442 on 1000 unseen"
+   ],
+   [
+    "gap added by RL",
+    0.29960693359374996,
+    0.015438831185484829,
+    "FAIL",
+    "pass@1 0.906 RL, 0.628 unseen"
+   ],
+   [
+    "coverage lost with few repeats",
+    0.31408094914344914,
+    0.008326494376233154,
+    "pass",
+    "coverage 0.776 -> 0.462 at pool 8,000 (1.6 draws)"
+   ],
+   [
+    "share of loss from repeats",
+    0.18799746239779846,
+    null,
+    "pass",
+    "loss 0.387 at 11.9 draws"
+   ]
+  ],
+  "flags": "--env progsyn --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/progsyn/big_s64000.pt --eval_splits heldout,rl,val",
+  "cells": [
+   [
+    "planned",
+    1074,
+    11.91806331471136,
+    {
+     "growth": 0.29960693359374996,
+     "growth_se": 0.015438831185484829,
+     "p1_rl": 0.9057324218749999,
+     "p1_unseen": 0.627724609375,
+     "cov_base": 0.7756174900467179,
+     "cov": 0.38881950038659596,
+     "loss": 0.38679798966012197,
+     "loss_se": 0.008123115034999918
+    }
+   ],
+   [
+    "large",
+    8000,
+    1.6,
+    {
+     "growth": 0.14013102213541664,
+     "growth_se": 0.013284817115073141,
+     "p1_rl": 0.7332779947916666,
+     "p1_unseen": 0.61474609375,
+     "cov_base": 0.7756174900467179,
+     "cov": 0.4615365409032688,
+     "loss": 0.31408094914344914,
+     "loss_se": 0.008326494376233154
+    }
+   ]
+  ],
+  "runs": [
+   [
+    [
+     "results/progsyn_mem/progsyn_p46_4.8m/p1074/grpo_s0.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p46_4.8m/p1074/grpo_s1.json",
+     null
+    ],
+    [
+     "results/progsyn_mem/progsyn_p46_4.8m/p1074/grpo_s2.json",
+     null
+    ]
+   ],
+   [
+    [
+     "results/env_check/progsyn_p46_4.8m/p8000/grpo_s0.json",
+     null
+    ],
+    [
+     "results/env_check/progsyn_p46_4.8m/p8000/grpo_s1.json",
+     null
+    ],
+    [
+     "results/env_check/progsyn_p46_4.8m/p8000/grpo_s2.json",
+     "--env progsyn --rl_lr 3e-4 --n_eval 512 --max_eval_problems 400 --base_ckpt checkpoints/progsyn/big_s64000.pt --eval_splits heldout,rl,val --rl_pool 8000 --rl_seed 2 --out results/env_check/progsyn_p46_4.8m/p8000/grpo_s2.json"
+    ]
+   ]
+  ],
+  "verdict": "FAIL"
+ }
+}
