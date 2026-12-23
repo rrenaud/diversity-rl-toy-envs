@@ -1,0 +1,24 @@
+env sat {} splits {'heldout': 400, 'val': 624, 'rl': 1000, 'sft': 20000} params 0.80M device cuda
+loaded base checkpoints/tiny/sat/pass15.pt {'vocab': 21, 'max_len': 69, 'd': 128, 'h': 4, 'L': 4, 'ff': 512, 'tied': True, 'head_bias': False, 'pos_len': 69}
+rl 0 reward 0.172 task_reward 0.172 distinct_correct/group 1.31 all_correct_groups 0.00
+rl 25 reward 0.211 task_reward 0.211 distinct_correct/group 1.22 all_correct_groups 0.01
+rl 50 reward 0.344 task_reward 0.344 distinct_correct/group 0.94 all_correct_groups 0.06
+rl 75 reward 0.242 task_reward 0.242 distinct_correct/group 0.56 all_correct_groups 0.12
+rl 100 reward 0.297 task_reward 0.297 distinct_correct/group 0.44 all_correct_groups 0.19
+rl 125 reward 0.309 task_reward 0.309 distinct_correct/group 0.53 all_correct_groups 0.17
+rl 150 reward 0.387 task_reward 0.387 distinct_correct/group 0.66 all_correct_groups 0.21
+rl 175 reward 0.551 task_reward 0.551 distinct_correct/group 0.84 all_correct_groups 0.23
+rl 200 reward 0.367 task_reward 0.367 distinct_correct/group 0.56 all_correct_groups 0.24
+rl 225 reward 0.344 task_reward 0.344 distinct_correct/group 0.44 all_correct_groups 0.25
+rl 250 reward 0.520 task_reward 0.520 distinct_correct/group 0.78 all_correct_groups 0.24
+rl 275 reward 0.363 task_reward 0.363 distinct_correct/group 0.44 all_correct_groups 0.29
+rl 300 reward 0.441 task_reward 0.441 distinct_correct/group 0.59 all_correct_groups 0.29
+rl 325 reward 0.344 task_reward 0.344 distinct_correct/group 0.53 all_correct_groups 0.27
+rl 350 reward 0.520 task_reward 0.520 distinct_correct/group 0.72 all_correct_groups 0.34
+rl 375 reward 0.359 task_reward 0.359 distinct_correct/group 0.50 all_correct_groups 0.32
+rl 399 reward 0.555 task_reward 0.555 distinct_correct/group 0.66 all_correct_groups 0.28
+[rl] heldout: p@1=0.283 p@2=0.301 p@4=0.313 p@8=0.329 p@16=0.352 p@32=0.386 p@64=0.436 p@128=0.507 p@256=0.598 p@512=0.698 | distinct=1.57 coverage=0.092 KL(U||P)=9.326 eff_sols=1.68 exact_p@1=0.283
+[rl] rl: p@1=0.380 p@2=0.398 p@4=0.410 p@8=0.424 p@16=0.445 p@32=0.476 p@64=0.520 p@128=0.581 p@256=0.659 p@512=0.740 | distinct=1.93 coverage=0.107 KL(U||P)=9.581 eff_sols=1.54 exact_p@1=0.381
+[rl] val: p@1=0.285 p@2=0.302 p@4=0.316 p@8=0.335 p@16=0.362 p@32=0.401 p@64=0.458 p@128=0.537 p@256=0.636 p@512=0.738 | distinct=1.72 coverage=0.095 KL(U||P)=9.441 eff_sols=1.56 exact_p@1=0.285
+timing base_eval=0.3s rl=23.1s eval=36.4s total=59.9s rl_sample=9.2s rl_update=13.7s
+saved results/env_check/sat/p1000/grpo_s0.json
