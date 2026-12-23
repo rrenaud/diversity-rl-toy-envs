@@ -4,7 +4,8 @@
 
 RL trains on a fixed pool of prompts (the RL split). With 400 steps × 32 prompts, a small pool is revisited
 many times, and a tiny model can memorize one correct answer per prompt. Then RL-split pass@1 climbs far above
-held-out pass@1 (base models score the same on both, since neither split was trained on):
+held-out pass@1 (base models score the same on both, since neither split was trained on; queens is an exception, see the
+Phase 2 results):
 
 | base | RL pool | draws per prompt | GRPO pass@1 held-out / RL split | gap |
 |---|---|---|---|---|
@@ -126,3 +127,42 @@ Run: `scripts/progsyn_mem.sh` (gpuq run-20261221T043745Z-51b8cef330, ~80 min, al
 Decision (per the rule above): ranking robust, so the progsyn conclusions stand. Standard from now on for
 progsyn: val-tuned KL, the gap column, and pool size reported. Open: whether to make a larger RL pool the
 default (it gives the less memorization-driven regime at the same held-out pass@1); Phase 2 for other envs.
+
+## Phase 2 results (other envs, 2026-12-22; 3 seeds; data: results/mem/REPORT_data.md)
+
+Run: `scripts/mem2.sh core` (gpuq run-20261222T082754Z-c6e4b8fd34) and `backup` (run-20261222T095019Z-a3fbfade57), 813 runs,
+all exit 0. Tables: `python3 scripts/mem2_report.py`. Every env now has a `val` split: held-out[400:] for graph (177 pairs) and
+the tiny tasks (624); StS has no spare held-out puzzles, so `--n_val 624` takes the last 624 of its RL pool.
+One addition to the plan: `latin_p60` with its RL pool cut from 20,000 to 1,000 (12.8 draws per prompt instead of 0.6), same base
+and eval problems. It varies memorization pressure alone, which graph and queens can't (their pools can't grow).
+
+1. **RL-split tuning picks too small a KL, but it matters on queens only.** On the same grid, val picks a larger KL than the RL
+   split on 7 of 20 bases, the same on 13, never a smaller one. The difference in val score is large on queens_p23 (KL 0.1, not 0:
+   mean pass@k +0.139) and queens_p15 (0.1, not 0.05: +0.045), and at most +0.004 on the other five. The controlled Latin
+   cell shows the mechanism: shrinking the pool moves the RL-split pick from 0.05 to 0.02, the val pick stays at 0.1.
+   **Graph's KL 0 is real, not this effect:** all five weak-setup graph bases pick 0 on val too, and on graph_s24000 even KL 0.01
+   costs 6.6 points of val pass@1.
+2. **Memorization makes collapse worse but is not its main cause.** On Latin the small pool raises GRPO's gap from +0.03 to +0.23
+   and lowers its coverage from 0.70 to 0.55. But with 0.6-0.7 draws per prompt and a gap near 0, GRPO still
+   takes coverage from 1.00 to 0.70 (latin_p60), 0.93 to 0.67 (sts_mid) and 0.90 to 0.09 (sat).
+3. **Method conclusions survive.** Over GRPO + val-tuned KL, unlikeliness is best on 12 of 20 bases and LOO-Eigen (gradients) on 5; mean
+   coverage gain +0.050 / +0.046, then LOO-Eigen (base states) +0.038, novelty +0.037, fake reward +0.021, gradient-distance
+   weight +0.004. Where the KL rose, gains shrank (queens_p23 unlikeliness +0.113 -> +0.074, queens_p15 +0.078 -> +0.026), because the
+   reference is stronger; the order is similar where effects are large (rank rho 0.77-1.00 on queens) and noisy where they are small.
+4. **Bonuses gain more under pressure because there is more collapse to undo.** Raw gains rise with draws per prompt across bases
+   (rho +0.49 to +0.71 for the four main bonuses, 24 bases including progsyn). As a share of the coverage lost by the reference they
+   do not (rho -0.48 to +0.08, 15 bases that lost > 0.03). Same on Latin: the small pool multiplies raw gains by about 5, but
+   the share won back is similar (71-88% vs 58-83%; the latter over a loss of only 0.017). So a method's raw gain should not
+   be compared across bases without the headroom.
+5. **On the small Latin pool the bonuses also reduce memorization** (gap -0.04 to -0.06, for 2-3 points of held-out pass@1). No other
+   base shows this clearly, and gains on the RL split are close to held-out gains, so it is not how they work in general.
+6. **The matched-exposure arms are inconclusive.** At 3 draws per prompt most gains vanish (queens_p23 134 steps, graph_s24000 54
+   steps), but these runs also stop early: graph reaches pass@1 0.40 instead of 0.60. The Latin pool cell answers the question better.
+
+**Correction to the table at the top: queens' gap is partly from SFT.** 10-queens has only ~3,480 prompts, and the package's SFT
+excluded the test prompts (our held-out and val) but not the RL pool. The gap before any RL is +0.05 on queens_p23 and +0.29 on
+queens_p41 (after GRPO: +0.28 / +0.44); the other bases start within 0.03 of 0. Queens' held-out numbers are clean.
+
+Decision: conclusions stand; the standing reference for every non-progsyn base is `results/mem/<base>/full_kl` (KL picked on val). For
+bases whose pick did not change, the method runs stay in the older `<dir>_kl`. Open: `scripts/tunedkl_table.py`, `env_value.py` and the
+frontier plots, with their outputs, still read the older RL-split references; the queens rows change most.

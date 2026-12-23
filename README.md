@@ -164,6 +164,25 @@ gitignored; `envs/tiny_tasks/tasks.py` is a verbatim copy of its task code. Phas
 the bases' original paths inside that package; the files are byte-identical. `scripts/check_tiny_bases.py` checks
 the ported envs against the package's own numbers; all 7 shipped bases match within noise.
 
+### The standing baseline: KL tuned on a validation split
+
+Every comparison runs against GRPO + tuned KL-to-base. The KL is picked on `val`, problems used for neither training nor reported
+results, because the RL split rewards memorizing revisited prompts ([PLAN_memorization.md](PLAN_memorization.md), data in
+`results/mem/REPORT_data.md`). References: `results/mem/<base>/full_kl`
+(queens_p15, latin_p17 and subset_p14 are the bases named `queens`, `latin` and `subset` in the sweeps).
+
+| KL | bases |
+|---|---|
+| 0 | graph (weak setup), all five SFT lengths |
+| 0.01 / 0.03 / 0.05 | sts_lo / sts_mid / sts_hi |
+| 0.03 | graph_strong |
+| 0.05 | sat, subset_p25, queens_p41 |
+| 0.1 | queens_p15, queens_p23, subset_p14, latin_p40, latin_p50, latin_p60 |
+| 0.2 | latin_p17, latin_p25 |
+
+The older RL-split picks were too small on queens (queens_p23: 0 instead of 0.1) and nearly equivalent elsewhere. Over this
+baseline unlikeliness adds the most held-out coverage on 12 of 20 bases (mean +0.050), then LOO-Eigen on gradients (+0.046).
+
 ## Environment: tiny program synthesis (syntactic vs semantic diversity)
 
 Many different-looking programs compute the same function, so diversity can be measured at two levels:
@@ -342,6 +361,7 @@ envs/tiny_tasks/         3-SAT, subset sum, Latin square, N-queens (task code co
 envs/progsyn/            program synthesis (mod-7 DSL, fully enumerated); legacy/ holds the original script
 scripts/sweep.py         method x RL-seed sweeps as a parallel process pool (CPU or inside one gpuq job)
 scripts/summarize_sweep.py  mean and SE over seeds, wins at 3 SE vs GRPO -> <sweep>/summary.md, .png
+scripts/mem2.sh, mem2_report.py  val-tuned KL and memorization checks on every non-progsyn base -> results/mem/
 scripts/parity.py        new code vs a saved legacy result, paired by problem
 scripts/bench.py         per-part timings (sampling, update, eval) on CPU or GPU
 scripts/phase3.sh        run a list of sweeps ($SWEEPS) one after another; DEVICE=cuda (in a gpuq job) or cpu
@@ -351,7 +371,7 @@ checkpoints/             graph bases base1.pt (strong), weak0.pt (weak) + cached
                          tiny/<task>/passNN.pt the tiny-task bases at several pass@1 levels;
                          progsyn/ the program-synthesis bases, distillation teacher and students
 results/                 legacy run1*/run2 JSONs; one folder per sweep
-tests/                   vectorized bonuses == reference loops; StS and progsyn env checks
+tests/                   vectorized bonuses == reference loops; StS and progsyn env checks; val split disjointness
 ```
 
 Example: `python3 train.py --env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.25 --min_dist 3
