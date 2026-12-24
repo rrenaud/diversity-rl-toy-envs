@@ -4,6 +4,8 @@ Small verifiable environments for studying the RLVR pass@1-vs-pass@k tradeoff an
 mode collapse. Each environment has a solution set that can be counted exactly, so diversity is
 measured, not estimated.
 
+Adding a task? [ENV_GUIDE.md](ENV_GUIDE.md) has the design checklist, the lessons behind it and the steps.
+
 | Environment | Status | Files |
 |---|---|---|
 | Graph path-finding | 14 RL methods on the strong base (one seed); Phase 1 weak-base sweep (3 seeds) | `envs/graph_paths/` |
@@ -372,7 +374,8 @@ checkpoints/             graph bases base1.pt (strong), weak0.pt (weak) + cached
                          tiny/<task>/passNN.pt the tiny-task bases at several pass@1 levels;
                          progsyn/ the program-synthesis bases, distillation teacher and students
 results/                 legacy run1*/run2 JSONs; one folder per sweep
-tests/                   vectorized bonuses == reference loops; StS and progsyn env checks; val split disjointness
+tests/                   vectorized bonuses == reference loops; StS and progsyn env checks; val split disjointness;
+                         the contract every env must meet
 ```
 
 Example: `python3 train.py --env graph_paths --n_nodes 200 --edge_p 0.03 --sft_frac 0.25 --min_dist 3
