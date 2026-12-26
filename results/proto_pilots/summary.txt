@@ -1,0 +1,69 @@
+
+results/proto_pilots/dag_grpo_0.json
+  base p@1=0.867 p@8=0.999 p@32=1.000 p@128=1.000 distinct=3.480 coverage=0.998 kl_uniform=0.104 eff_solutions=3.156 exact_pass1=0.867
+  rl   p@1=0.920 p@8=0.996 p@32=1.000 p@128=1.000 distinct=3.233 coverage=0.934 kl_uniform=0.775 eff_solutions=2.211 exact_pass1=0.921
+
+results/proto_pilots/ho_class_0.json
+  base p@1=0.682 p@8=0.998 p@32=1.000 p@128=1.000 distinct=2.420 coverage=0.999 kl_uniform=0.111 eff_solutions=2.200 exact_pass1=0.683 path_cov=0.424 path_per_class=18.871
+  rl   p@1=0.937 p@8=1.000 p@32=1.000 p@128=1.000 distinct=2.260 coverage=0.951 kl_uniform=0.540 eff_solutions=1.965 exact_pass1=0.937 path_cov=0.163 path_per_class=7.677
+
+results/proto_pilots/ho_grpo_0.json
+  base p@1=0.682 p@8=0.998 p@32=1.000 p@128=1.000 distinct=2.420 coverage=0.999 kl_uniform=0.111 eff_solutions=2.200 exact_pass1=0.683 path_cov=0.424 path_per_class=18.871
+  rl   p@1=0.960 p@8=0.985 p@32=0.990 p@128=0.993 distinct=1.453 coverage=0.613 kl_uniform=3.997 eff_solutions=1.167 exact_pass1=0.962 path_cov=0.049 path_per_class=3.162
+
+results/proto_pilots/iv_grpo_0.json
+  base p@1=0.848 p@8=0.992 p@32=0.996 p@128=1.000 distinct=24.127 coverage=0.851 kl_uniform=0.107 eff_solutions=65.477 exact_pass1=0.851
+  rl   p@1=0.972 p@8=0.992 p@32=0.993 p@128=0.993 distinct=15.333 coverage=0.651 kl_uniform=1.642 eff_solutions=20.463 exact_pass1=0.970
+
+results/proto_pilots/mm_cons_0.json
+  base p@1=0.596 p@8=0.964 p@32=0.999 p@128=1.000 distinct=11.200 coverage=0.964 kl_uniform=0.144 eff_solutions=10.353 exact_pass1=0.597 cons_cov=0.964 cons_rate=0.596 hid_p@1=0.070 hid_p@32=0.751 hid_p@8=0.378
+  rl   p@1=0.775 p@8=0.926 p@32=0.959 p@128=0.967 distinct=7.167 coverage=0.612 kl_uniform=2.113 eff_solutions=4.656 exact_pass1=0.775 cons_cov=0.612 cons_rate=0.775 hid_p@1=0.100 hid_p@32=0.459 hid_p@8=0.295
+
+results/proto_pilots/mm_cons_1.json
+  base p@1=0.596 p@8=0.964 p@32=0.999 p@128=1.000 distinct=11.200 coverage=0.964 kl_uniform=0.144 eff_solutions=10.353 exact_pass1=0.597 cons_cov=0.964 cons_rate=0.596 hid_p@1=0.070 hid_p@32=0.751 hid_p@8=0.378
+  rl   p@1=0.800 p@8=0.940 p@32=0.965 p@128=0.993 distinct=7.620 coverage=0.635 kl_uniform=1.882 eff_solutions=5.101 exact_pass1=0.800 cons_cov=0.635 cons_rate=0.800 hid_p@1=0.102 hid_p@32=0.488 hid_p@8=0.308
+
+results/proto_pilots/mm_hid_0.json
+  base p@1=0.596 p@8=0.964 p@32=0.999 p@128=1.000 distinct=11.200 coverage=0.964 kl_uniform=0.144 eff_solutions=10.353 exact_pass1=0.597 cons_cov=0.964 cons_rate=0.596 hid_p@1=0.070 hid_p@32=0.751 hid_p@8=0.378
+  rl   p@1=0.075 p@8=0.307 p@32=0.513 p@128=0.673 distinct=0.673 coverage=0.096 kl_uniform=1.137 eff_solutions=6.284 exact_pass1=0.656 cons_cov=0.748 cons_rate=0.656 hid_p@1=0.083 hid_p@32=0.552 hid_p@8=0.320
+
+results/proto_pilots/mm_hid_1.json
+  base p@1=0.596 p@8=0.964 p@32=0.999 p@128=1.000 distinct=11.200 coverage=0.964 kl_uniform=0.144 eff_solutions=10.353 exact_pass1=0.597 cons_cov=0.964 cons_rate=0.596 hid_p@1=0.070 hid_p@32=0.751 hid_p@8=0.378
+  rl   p@1=0.078 p@8=0.307 p@32=0.543 p@128=0.733 distinct=0.733 coverage=0.110 kl_uniform=1.241 eff_solutions=6.013 exact_pass1=0.653 cons_cov=0.708 cons_rate=0.651 hid_p@1=0.080 hid_p@32=0.528 hid_p@8=0.309
+
+results/proto_pilots/mm_kl_0.json
+  base p@1=0.596 p@8=0.964 p@32=0.999 p@128=1.000 distinct=11.200 coverage=0.964 kl_uniform=0.144 eff_solutions=10.353 exact_pass1=0.597 cons_cov=0.964 cons_rate=0.596 hid_p@1=0.070 hid_p@32=0.751 hid_p@8=0.378
+  rl   p@1=0.766 p@8=0.975 p@32=0.999 p@128=1.000 distinct=9.880 coverage=0.865 kl_uniform=0.666 eff_solutions=7.666 exact_pass1=0.765 cons_cov=0.865 cons_rate=0.766 hid_p@1=0.096 hid_p@32=0.669 hid_p@8=0.395
+
+results/proto_pilots/tr_grpo_0.json
+  base p@1=0.267 p@8=0.809 p@32=0.985 p@128=1.000 distinct=21.053 coverage=0.414 kl_uniform=0.297 eff_solutions=4.595 exact_pass1=0.049 bad_trace=0.855 short=0.000 valid_p@1=0.046
+  rl   p@1=0.293 p@8=0.642 p@32=0.832 p@128=0.947 distinct=13.360 coverage=0.231 kl_uniform=1.347 eff_solutions=2.934 exact_pass1=0.041 bad_trace=0.875 short=0.000 valid_p@1=0.042
+
+results/proto_pilots/tr_nov_0.json
+  base p@1=0.267 p@8=0.809 p@32=0.985 p@128=1.000 distinct=21.053 coverage=0.414 kl_uniform=0.297 eff_solutions=4.595 exact_pass1=0.049 bad_trace=0.855 short=0.000 valid_p@1=0.046
+  rl   p@1=0.300 p@8=0.706 p@32=0.886 p@128=0.973 distinct=18.500 coverage=0.311 kl_uniform=0.788 eff_solutions=3.859 exact_pass1=0.043 bad_trace=0.868 short=0.000 valid_p@1=0.044
+
+results/proto_pilots/trs_grpo_0.json
+  base p@1=0.723 p@8=0.969 p@32=0.998 p@128=1.000 distinct=6.827 coverage=0.962 kl_uniform=0.191 eff_solutions=4.803 exact_pass1=0.690 bad_trace=0.053 short=0.000 valid_p@1=0.689
+  rl   p@1=0.804 p@8=0.939 p@32=0.973 p@128=0.987 distinct=4.687 coverage=0.766 kl_uniform=1.397 eff_solutions=2.824 exact_pass1=0.775 bad_trace=0.035 short=0.000 valid_p@1=0.780
+
+results/proto_pilots/trs_nov_0.json
+  base p@1=0.723 p@8=0.969 p@32=0.998 p@128=1.000 distinct=6.827 coverage=0.962 kl_uniform=0.191 eff_solutions=4.803 exact_pass1=0.690 bad_trace=0.053 short=0.000 valid_p@1=0.689
+  rl   p@1=0.771 p@8=0.928 p@32=0.981 p@128=1.000 distinct=5.620 coverage=0.899 kl_uniform=0.523 eff_solutions=4.380 exact_pass1=0.748 bad_trace=0.033 short=0.000 valid_p@1=0.746
+
+intervals by |S|
+1-1 n=35  base: p1=0.93 cov=1.00 eff/|S|=1.000 eff=1.0 KL=0.00  rl: p1=0.99 cov=1.00 eff/|S|=1.000 eff=1.0 KL=0.00
+2-5 n=27  base: p1=0.84 cov=0.97 eff/|S|=0.925 eff=3.1 KL=0.10  rl: p1=0.92 cov=0.86 eff/|S|=0.613 eff=2.0 KL=1.00
+6-15 n=26  base: p1=0.76 cov=0.96 eff/|S|=0.859 eff=8.4 KL=0.19  rl: p1=0.98 cov=0.63 eff/|S|=0.381 eff=3.6 KL=2.05
+16-50 n=24  base: p1=0.84 cov=0.93 eff/|S|=0.890 eff=24.2 KL=0.14  rl: p1=0.99 cov=0.51 eff/|S|=0.321 eff=8.6 KL=2.44
+51-150 n=21  base: p1=0.84 cov=0.69 eff/|S|=0.893 eff=72.0 KL=0.13  rl: p1=0.97 cov=0.38 eff/|S|=0.298 eff=24.2 KL=2.75
+151-2000 n=17  base: p1=0.84 cov=0.27 eff/|S|=0.876 eff=434.8 KL=0.15  rl: p1=0.99 cov=0.17 eff/|S|=0.247 eff=127.8 KL=2.92
+results/proto_pilots/mm_cons_0.json ['hid_p@1+0.030±0.006', 'hid_p@8-0.083±0.013', 'hid_p@32-0.292±0.016', 'cons_cov-0.353±0.020']
+results/proto_pilots/mm_cons_1.json ['hid_p@1+0.032±0.005', 'hid_p@8-0.070±0.011', 'hid_p@32-0.263±0.015', 'cons_cov-0.330±0.018']
+results/proto_pilots/mm_hid_0.json ['hid_p@1+0.013±0.003', 'hid_p@8-0.058±0.009', 'hid_p@32-0.199±0.012', 'cons_cov-0.216±0.015']
+results/proto_pilots/mm_hid_1.json ['hid_p@1+0.010±0.003', 'hid_p@8-0.069±0.011', 'hid_p@32-0.223±0.015', 'cons_cov-0.256±0.020']
+results/proto_pilots/mm_kl_0.json ['hid_p@1+0.026±0.004', 'hid_p@8+0.016±0.009', 'hid_p@32-0.082±0.010', 'cons_cov-0.100±0.011']
+results/proto_pilots/tr_grpo_0.json ['bad_trace+0.025±0.014', 'valid_p@1-0.004±0.008', 'coverage-0.184±0.026', 'distinct-7.693±0.971']
+results/proto_pilots/tr_nov_0.json ['bad_trace+0.016±0.015', 'valid_p@1-0.003±0.007', 'coverage-0.103±0.026', 'distinct-2.553±1.001']
+results/proto_pilots/trs_grpo_0.json ['bad_trace-0.019±0.009', 'valid_p@1+0.091±0.023', 'coverage-0.196±0.019', 'distinct-2.140±0.262']
+results/proto_pilots/trs_nov_0.json ['bad_trace-0.020±0.009', 'valid_p@1+0.057±0.022', 'coverage-0.064±0.014', 'distinct-1.207±0.211']

@@ -1,0 +1,8 @@
+env traces {} splits {'heldout': 400, 'val': 600, 'rl': 20000, 'sft': 20000} params 0.61M device cpu
+sft 0 loss 3.491 (0s)
+sft 1000 loss 0.858 (128s)
+sft 2000 loss 0.486 (269s)
+sft 3000 loss 0.256 (411s)
+sft 3999 loss 0.198 (544s)
+[base] heldout: p@1=0.723 p@2=0.841 p@4=0.922 p@8=0.969 p@16=0.990 p@32=0.998 p@64=1.000 p@128=1.000 | distinct=6.83 coverage=0.962 KL(U||P)=0.191 eff_sols=4.80 exact_p@1=0.690 bad_trace=0.053 short=0.000 valid_p@1=0.689
+sft_only: base ready

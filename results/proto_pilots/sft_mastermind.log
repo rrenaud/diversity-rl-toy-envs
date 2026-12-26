@@ -1,0 +1,10 @@
+env mastermind {} splits {'heldout': 400, 'val': 600, 'rl': 20000, 'sft': 20000} params 0.60M device cpu
+sft 0 loss 2.619 (0s)
+sft 1000 loss 1.573 (63s)
+sft 2000 loss 1.270 (117s)
+sft 3000 loss 1.195 (183s)
+sft 4000 loss 1.083 (249s)
+sft 5000 loss 1.021 (313s)
+sft 5999 loss 1.004 (385s)
+[base] heldout: p@1=0.596 p@2=0.774 p@4=0.899 p@8=0.964 p@16=0.990 p@32=0.999 p@64=1.000 p@128=1.000 | distinct=11.20 coverage=0.964 KL(U||P)=0.144 eff_sols=10.35 exact_p@1=0.597 cons_cov=0.964 cons_rate=0.596 hid_p@1=0.070 hid_p@32=0.751 hid_p@8=0.378
+sft_only: base ready

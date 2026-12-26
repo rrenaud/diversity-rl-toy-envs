@@ -1,0 +1,18 @@
+env homotopy {'distance': 'class'} splits {'heldout': 400, 'val': 600, 'rl': 20000, 'sft': 20000} params 0.60M device cpu
+loaded base ck/homotopy_s2000.pt {'vocab': 12, 'max_len': 25, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 27}
+rl 0 reward 0.792 task_reward 0.711 distinct_correct/group 2.28 all_correct_groups 0.12
+rl 25 reward 0.965 task_reward 0.891 distinct_correct/group 2.00 all_correct_groups 0.48
+rl 50 reward 0.986 task_reward 0.906 distinct_correct/group 1.97 all_correct_groups 0.69
+rl 75 reward 1.009 task_reward 0.922 distinct_correct/group 1.88 all_correct_groups 0.67
+rl 100 reward 1.049 task_reward 0.945 distinct_correct/group 2.06 all_correct_groups 0.77
+rl 125 reward 0.964 task_reward 0.875 distinct_correct/group 2.03 all_correct_groups 0.74
+rl 150 reward 0.937 task_reward 0.863 distinct_correct/group 1.78 all_correct_groups 0.76
+rl 175 reward 1.020 task_reward 0.930 distinct_correct/group 2.06 all_correct_groups 0.72
+rl 200 reward 1.054 task_reward 0.949 distinct_correct/group 1.94 all_correct_groups 0.77
+rl 225 reward 1.075 task_reward 0.977 distinct_correct/group 2.09 all_correct_groups 0.78
+rl 250 reward 0.996 task_reward 0.902 distinct_correct/group 2.00 all_correct_groups 0.74
+rl 275 reward 1.021 task_reward 0.926 distinct_correct/group 2.09 all_correct_groups 0.77
+rl 299 reward 0.988 task_reward 0.898 distinct_correct/group 1.94 all_correct_groups 0.79
+[rl] heldout: p@1=0.937 p@2=0.981 p@4=0.996 p@8=1.000 p@16=1.000 p@32=1.000 p@64=1.000 p@128=1.000 | distinct=2.26 coverage=0.951 KL(U||P)=0.540 eff_sols=1.97 exact_p@1=0.937 path_cov=0.163 path_per_class=7.677
+timing base_eval=1.2s rl=158.4s eval=26.4s total=186.0s rl_sample=52.1s rl_update=106.2s
+saved out/ho_class_0.json

@@ -1,0 +1,18 @@
+env mastermind {} splits {'heldout': 400, 'val': 600, 'rl': 20000, 'sft': 20000} params 0.60M device cpu
+loaded base ck/mastermind.pt {'vocab': 13, 'max_len': 14, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 16}
+rl 0 reward 0.641 task_reward 0.641 distinct_correct/group 4.06 all_correct_groups 0.09
+rl 25 reward 0.703 task_reward 0.703 distinct_correct/group 3.94 all_correct_groups 0.22
+rl 50 reward 0.750 task_reward 0.750 distinct_correct/group 3.66 all_correct_groups 0.30
+rl 75 reward 0.816 task_reward 0.816 distinct_correct/group 3.22 all_correct_groups 0.37
+rl 100 reward 0.824 task_reward 0.824 distinct_correct/group 3.31 all_correct_groups 0.44
+rl 125 reward 0.715 task_reward 0.715 distinct_correct/group 2.88 all_correct_groups 0.47
+rl 150 reward 0.801 task_reward 0.801 distinct_correct/group 3.84 all_correct_groups 0.46
+rl 175 reward 0.793 task_reward 0.793 distinct_correct/group 3.56 all_correct_groups 0.45
+rl 200 reward 0.770 task_reward 0.770 distinct_correct/group 3.06 all_correct_groups 0.46
+rl 225 reward 0.762 task_reward 0.762 distinct_correct/group 3.03 all_correct_groups 0.51
+rl 250 reward 0.773 task_reward 0.773 distinct_correct/group 2.88 all_correct_groups 0.53
+rl 275 reward 0.836 task_reward 0.836 distinct_correct/group 2.91 all_correct_groups 0.53
+rl 299 reward 0.730 task_reward 0.730 distinct_correct/group 2.78 all_correct_groups 0.56
+[rl] heldout: p@1=0.800 p@2=0.878 p@4=0.919 p@8=0.940 p@16=0.954 p@32=0.965 p@64=0.977 p@128=0.993 | distinct=7.62 coverage=0.635 KL(U||P)=1.882 eff_sols=5.10 exact_p@1=0.800 cons_cov=0.635 cons_rate=0.800 hid_p@1=0.102 hid_p@32=0.488 hid_p@8=0.308
+timing base_eval=2.1s rl=208.3s eval=13.0s total=223.4s rl_sample=59.7s rl_update=148.5s
+saved out/mm_cons_1.json

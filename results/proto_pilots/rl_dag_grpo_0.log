@@ -1,0 +1,18 @@
+env ctxdag {} splits {'heldout': 400, 'val': 600, 'rl': 20000, 'sft': 20000} params 0.60M device cpu
+loaded base ck/ctxdag.pt {'vocab': 19, 'max_len': 35, 'd': 128, 'h': 4, 'L': 3, 'ff': 512, 'tied': False, 'head_bias': True, 'pos_len': 37}
+rl 0 reward 0.805 task_reward 0.805 distinct_correct/group 2.47 all_correct_groups 0.31
+rl 25 reward 0.941 task_reward 0.941 distinct_correct/group 2.78 all_correct_groups 0.57
+rl 50 reward 0.832 task_reward 0.832 distinct_correct/group 2.81 all_correct_groups 0.63
+rl 75 reward 0.898 task_reward 0.898 distinct_correct/group 2.72 all_correct_groups 0.64
+rl 100 reward 0.953 task_reward 0.953 distinct_correct/group 2.62 all_correct_groups 0.63
+rl 125 reward 0.961 task_reward 0.961 distinct_correct/group 2.62 all_correct_groups 0.70
+rl 150 reward 0.883 task_reward 0.883 distinct_correct/group 2.66 all_correct_groups 0.70
+rl 175 reward 0.910 task_reward 0.910 distinct_correct/group 2.41 all_correct_groups 0.73
+rl 200 reward 0.852 task_reward 0.852 distinct_correct/group 2.12 all_correct_groups 0.75
+rl 225 reward 0.938 task_reward 0.938 distinct_correct/group 2.31 all_correct_groups 0.77
+rl 250 reward 0.891 task_reward 0.891 distinct_correct/group 2.12 all_correct_groups 0.76
+rl 275 reward 0.973 task_reward 0.973 distinct_correct/group 2.56 all_correct_groups 0.71
+rl 299 reward 0.910 task_reward 0.910 distinct_correct/group 2.16 all_correct_groups 0.71
+[rl] heldout: p@1=0.920 p@2=0.970 p@4=0.989 p@8=0.996 p@16=0.999 p@32=1.000 p@64=1.000 p@128=1.000 | distinct=3.23 coverage=0.934 KL(U||P)=0.775 eff_sols=2.21 exact_p@1=0.921
+timing base_eval=1.7s rl=275.2s eval=19.6s total=296.4s rl_sample=78.8s rl_update=196.3s
+saved out/dag_grpo_0.json

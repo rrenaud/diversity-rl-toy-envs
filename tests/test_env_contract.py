@@ -9,7 +9,7 @@ from envs.base import make_env
 ENVS = {
     "graph_paths": dict(n_nodes=200, edge_p=0.03, sft_frac=0.1, min_dist=4),
     "sat": {}, "subset": {}, "latin": {}, "queens": {}, "progsyn": {},
-    "sts_puzzles": dict(n_val=624),
+    "sts_puzzles": dict(n_val=624), "mastermind": {}, "traces": {}, "homotopy": {}, "ctxdag": {}, "intervals": {},
 }
 
 

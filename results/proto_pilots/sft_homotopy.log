@@ -1,0 +1,8 @@
+env homotopy {} splits {'heldout': 400, 'val': 600, 'rl': 20000, 'sft': 20000} params 0.60M device cpu
+sft 0 loss 2.962 (0s)
+sft 1000 loss 0.461 (98s)
+sft 2000 loss 0.402 (243s)
+sft 3000 loss 0.346 (447s)
+sft 3999 loss 0.362 (641s)
+[base] heldout: p@1=0.961 p@2=0.994 p@4=1.000 p@8=1.000 p@16=1.000 p@32=1.000 p@64=1.000 p@128=1.000 | distinct=2.43 coverage=1.000 KL(U||P)=0.056 eff_sols=2.30 exact_p@1=0.962 path_cov=0.525 path_per_class=23.815
+sft_only: base ready

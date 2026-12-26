@@ -1,0 +1,9 @@
+env intervals {} splits {'heldout': 400, 'val': 600, 'rl': 20000, 'sft': 20000} params 0.61M device cpu
+sft 0 loss 4.390 (0s)
+sft 1000 loss 0.927 (122s)
+sft 2000 loss 0.801 (247s)
+sft 3000 loss 0.691 (380s)
+sft 4000 loss 0.567 (484s)
+sft 4999 loss 0.589 (601s)
+[base] heldout: p@1=0.848 p@2=0.951 p@4=0.985 p@8=0.992 p@16=0.995 p@32=0.996 p@64=0.998 p@128=1.000 | distinct=24.13 coverage=0.851 KL(U||P)=0.107 eff_sols=65.48 exact_p@1=0.851
+sft_only: base ready

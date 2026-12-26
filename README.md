@@ -5,11 +5,13 @@ mode collapse. Each environment has a solution set that can be counted exactly, 
 measured, not estimated.
 
 Adding a task? [ENV_GUIDE.md](ENV_GUIDE.md) has the design checklist, the lessons behind it and the steps.
+Five prototypes are waiting to be finished: [NEXT_STEPS.md](NEXT_STEPS.md) has their pilot results and what to do next.
 
 | Environment | Status | Files |
 |---|---|---|
 | Graph path-finding | 14 RL methods on the strong base (one seed); Phase 1 weak-base sweep (3 seeds) | `envs/graph_paths/` |
 | Subset sum, 5x5 Latin square, 3-SAT, 10-queens | SFT bases trained, to be ported | see [PLAN.md](PLAN.md) |
+| Mastermind, interval sum, expression traces, obstacle paths, in-prompt graph | Prototypes, piloted on CPU | `envs/proto/`, [NEXT_STEPS.md](NEXT_STEPS.md) |
 
 ## Environment 1: graph path-finding
 
@@ -361,6 +363,7 @@ envs/base.py             environment interface (prompt, verify, canonical, solut
 envs/graph_paths/        graph env; legacy/ holds the original single-file script, its tools and run_all.sh
 envs/tiny_tasks/         3-SAT, subset sum, Latin square, N-queens (task code copied from tiny-passk-tasks)
 envs/progsyn/            program synthesis (mod-7 DSL, fully enumerated); legacy/ holds the original script
+envs/proto/              five prototype envs (NEXT_STEPS.md); scripts/proto_pilots.sh reruns their pilots -> results/proto_pilots/
 scripts/sweep.py         method x RL-seed sweeps as a parallel process pool (CPU or inside one gpuq job)
 scripts/summarize_sweep.py  mean and SE over seeds, wins at 3 SE vs GRPO -> <sweep>/summary.md, .png
 scripts/mem2.sh, mem2_report.py  val-tuned KL and memorization checks on every non-progsyn base -> results/mem/

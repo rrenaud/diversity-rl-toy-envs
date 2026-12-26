@@ -85,4 +85,7 @@ def make_env(name, seed, **cfg):
     if name == "progsyn":
         from envs.progsyn.env import ProgSyn
         return ProgSyn(seed=seed, **cfg)
+    from envs.proto.env import PROTO
+    if name in PROTO:
+        return PROTO[name](seed=seed, **cfg)
     raise ValueError(f"unknown env {name}")
