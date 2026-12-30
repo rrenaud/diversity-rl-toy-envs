@@ -374,6 +374,7 @@ checkpoints/             graph bases base1.pt (strong), weak0.pt (weak) + cached
                          tiny/<task>/passNN.pt the tiny-task bases at several pass@1 levels;
                          progsyn/ the program-synthesis bases, distillation teacher and students
 results/                 legacy run1*/run2 JSONs; one folder per sweep
+NOTE_gflownet.md         GFlowNet training: tried on the four core bases, not kept (code removed); tables in results/gfn/
 tests/                   vectorized bonuses == reference loops; StS and progsyn env checks; val split disjointness;
                          the contract every env must meet
 ```
